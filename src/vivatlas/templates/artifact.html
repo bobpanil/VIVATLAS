@@ -98,6 +98,55 @@
         {% endfor %}
     </section>
     {% endif %}
+
+    {# Sources found: links someone (usually an AI agent) found for the tool, apart from
+       the link the card was saved from. Written from untrusted pages, so: http(s)
+       only (checked on the server), shown as their own address, escaped, opened in a
+       new tab with no referrer and no ranking credit. The note is plain text. #}
+    {% if sources %}
+    <section class="art-sec art-sources">
+        <h3>{{ t('source.title') }}</h3>
+        {% for s in sources %}
+        <div class="art-review art-source">
+            <p class="art-review-head">
+                <span class="review-verdict">{{ t('source.kind.' ~ s.kind) }}</span>
+                <span class="art-review-by">{{ t('source.confidence', pct=s.confidence_pct) }} · {{ t('review.by', name=s.by) }}{% if s.via %} · {{ s.via }}{% endif %} · {{ s.updated }}</span>
+            </p>
+            <p class="art-source-url"><a href="{{ s.url }}" target="_blank" rel="nofollow noopener noreferrer ugc">{{ s.url }}</a></p>
+            {% if s.note %}<p class="art-review-note">{{ s.note }}</p>{% endif %}
+            {% if s.can_remove %}
+            <form method="post" action="/artifact/{{ a.id }}/source/{{ s.source_id }}/delete" class="art-review-del">
+                <button type="submit" class="btn-secondary cta-sm">{{ t('source.remove') }}</button>
+            </form>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </section>
+    {% endif %}
+
+    {# Related cards: links to other cards, each shown only when this viewer may see
+       the other card too. #}
+    {% if related %}
+    <section class="art-sec art-related">
+        <h3>{{ t('link.title') }}</h3>
+        <ul class="art-related-list">
+            {% for l in related %}
+            <li class="art-related-item">
+                <div class="art-related-main">
+                    <span class="art-related-rel">{{ t(l.label_key) }}</span>
+                    <a href="/a/{{ l.card_id }}">{{ l.card_name }}</a>
+                    <span class="art-review-by">{{ t('review.by', name=l.by) }}{% if l.via %} · {{ l.via }}{% endif %} · {{ l.created }}</span>
+                </div>
+                {% if l.can_remove %}
+                <form method="post" action="/artifact/{{ a.id }}/link/{{ l.link_id }}/delete" class="art-related-del">
+                    <button type="submit" class="btn-secondary cta-sm">{{ t('link.remove') }}</button>
+                </form>
+                {% endif %}
+            </li>
+            {% endfor %}
+        </ul>
+    </section>
+    {% endif %}
 </div>
 
 {% if can_edit %}

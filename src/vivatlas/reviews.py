@@ -36,11 +36,11 @@ def clean_verdict(verdict: str) -> str:
     return v
 
 
-def clean_note(note: str) -> str:
+def clean_note(note: str, limit: int = NOTE_MAX) -> str:
     text = (note or "").replace("\r\n", "\n").replace("\r", "\n")
     text = _CONTROL.sub("", text).strip()
-    if len(text) > NOTE_MAX:
-        raise ReviewError(f"note is {len(text)} characters; the limit is {NOTE_MAX}")
+    if len(text) > limit:
+        raise ReviewError(f"note is {len(text)} characters; the limit is {limit}")
     return text
 
 
@@ -66,11 +66,21 @@ def clean_projects(projects) -> list[str]:
     return out
 
 
+def one_line(text) -> str:
+    """Text for a label: control characters gone, whitespace runs folded to one space."""
+    return " ".join(_CONTROL.sub("", str(text or "")).split())
+
+
 def client_label(session: Session, client_id: str | None) -> str:
-    """The name an OAuth client registered under, as plain text. The client chose it,
-    so it is trimmed and stripped of control characters, and only ever shown escaped."""
+    """Who wrote through MCP, for the "via" label: the name an OAuth client registered
+    under, or a service key's name. The client chose its name, so it is trimmed and
+    stripped of control characters, and only ever shown escaped."""
     if not client_id:
         return ""
+    from vivatlas import service_keys
+
+    if service_keys.key_id_of(client_id) is not None:
+        return one_line(service_keys.name_of(session, client_id))[:VIA_MAX]
     row = session.get(OAuthClient, client_id)
     if row is None:
         return ""
@@ -78,7 +88,7 @@ def client_label(session: Session, client_id: str | None) -> str:
         name = json.loads(row.info_json).get("client_name") or ""
     except (ValueError, AttributeError):
         name = ""
-    return " ".join(_CONTROL.sub("", str(name)).split())[:VIA_MAX]
+    return one_line(name)[:VIA_MAX]
 
 
 def upsert(

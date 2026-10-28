@@ -23,7 +23,9 @@ from vivatlas.models import (
     Artifact,
     ArtifactCategory,
     ArtifactReview,
+    ArtifactSource,
     CaptureJob,
+    CardLink,
     Category,
     Change,
     Favorite,
@@ -54,6 +56,17 @@ def stamp(session: Session, user_id: int | None) -> str:
                 ArtifactReview.artifact_id.in_(visible)
             )
         ),
+        # Found sources and card links: a count too, so a removal moves it.
+        session.execute(
+            select(func.count(), func.max(ArtifactSource.updated_at)).where(
+                ArtifactSource.artifact_id.in_(visible)
+            )
+        ).one(),
+        session.execute(
+            select(func.count(), func.max(CardLink.id)).where(
+                CardLink.from_id.in_(visible) | CardLink.to_id.in_(visible)
+            )
+        ).one(),
         # Folders: membership, and names, icons and order (no updated_at to read, so
         # a sum that any rename or move shifts).
         session.execute(

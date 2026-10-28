@@ -17,6 +17,7 @@ from sqlalchemy import select, update
 
 from vivatlas import auth, caticons, i18n, mailer, runtime_settings, security
 from vivatlas import filters as flt
+from vivatlas import service_keys as sk
 from vivatlas.auth_web import _reset_link_base
 from vivatlas.config import settings
 from vivatlas.db import session_scope
@@ -138,10 +139,44 @@ def _admin_page(request: Request, session, me: User, **extra) -> HTMLResponse:
         # Shared catalogue folders — created and maintained only by the admin, here.
         "categories": flt.category_options(session, me.id, lang),
         "cat_icons": caticons.ICON_SLUGS,
+        "service_keys": _keys_view(session),
+        "key_days": sk.DEFAULT_DAYS,
+        "key_max_days": sk.MAX_DAYS,
+        "mcp_endpoint": _mcp_endpoint(),
         "nav": "admin",
     }
     ctx.update(extra)
     return templates.TemplateResponse(request, "admin.html", ctx)
+
+
+def _day(dt) -> str:
+    return dt.strftime("%Y-%m-%d") if dt else ""
+
+
+def _keys_view(session) -> list[dict]:
+    rows = []
+    for k in sk.listing(session):
+        maker = k.user
+        rows.append(
+            {
+                "id": k.id,
+                "name": k.name,
+                "hint": k.hint,
+                "reads_as": (maker.display_name or maker.email) if maker else "",
+                "created": _day(k.created_at),
+                "expires": _day(k.expires_at),
+                "last_used": _day(k.last_used_at),
+                "status": sk.status(k),
+            }
+        )
+    return rows
+
+
+def _mcp_endpoint() -> str:
+    """Where a key is used. Empty when the MCP endpoint is closed (no PUBLIC_URL)."""
+    if not settings.public_url:
+        return ""
+    return settings.public_url.rstrip("/") + "/mcp-server/mcp"
 
 
 @router.get("/admin", response_class=HTMLResponse)
@@ -695,3 +730,39 @@ def user_reset(
             )
             note["reset_msg"] = i18n.translate("admin.reset.sent", lang, to=target.email)
         return _admin_page(request, session, me, **note)
+
+
+@router.post("/admin/keys", response_class=HTMLResponse)
+def key_create(
+    request: Request,
+    name: Annotated[str, Form()] = "",
+    days: Annotated[str, Form()] = "",
+) -> HTMLResponse:
+    """Make a service key for a program (Maestro's scout) to use on the MCP endpoint.
+    It acts as the admin who made it, may write only reviews, found sources and card
+    links, and is shown on this page once: only its hash is kept."""
+    with session_scope() as session:
+        me = _admin_or_403(session, request)
+        lang = getattr(request.state, "lang", "en")
+        try:
+            row, raw = sk.issue(session, me.id, name, days or sk.DEFAULT_DAYS)
+        except sk.ServiceKeyError:
+            return _admin_page(
+                request, session, me, key_err=i18n.translate("admin.keys.name_needed", lang)
+            )
+        log.info("service key %s made by user %s", row.id, me.id)
+        page = _admin_page(request, session, me, new_key=raw, new_key_name=row.name)
+        # The key is in this page and nowhere else: no browser or proxy may keep a copy.
+        page.headers["Cache-Control"] = "no-store"
+        return page
+
+
+@router.post("/admin/keys/{key_id}/revoke")
+def key_revoke(request: Request, key_id: int) -> RedirectResponse:
+    """Revoke a service key. It stops working on the next call; nothing else is touched."""
+    with session_scope() as session:
+        me = _admin_or_403(session, request)
+        if not sk.revoke(session, key_id):
+            raise HTTPException(404)
+        log.info("service key %s revoked by user %s", key_id, me.id)
+    return RedirectResponse("/admin", status_code=303)

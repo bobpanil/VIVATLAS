@@ -23,7 +23,7 @@ Read (both connection types):
 | `catalog_overview` | What's there overall: how much of what, from which repositories |
 | `search_artifacts` | Find by query, by meaning (understands Russian too) |
 | `recommend_artifact` | Pick one for a task: what to take, why, what it can't do |
-| `get_artifact` | Full card: three descriptions, tags, where it came from, reviews, and the first comments under the post it came from |
+| `get_artifact` | Full card: three descriptions, tags, where it came from, reviews, found sources, related cards, and the first comments under the post it came from |
 | `list_artifacts` | A list, optionally of a single type |
 | `list_tags` | All tags with the number of tools |
 | `list_recent_changes` | What appeared / changed / disappeared recently |
@@ -38,6 +38,8 @@ Write (needs a signed-in user, so not over the local connection):
 | `list_captures` | The links you added and how far each got: waiting, done (with the card), or failed (with the reason) |
 | `edit_card` | Edit one of your cards (name, type, the three descriptions) |
 | `set_review` | Leave your verdict on a card, with a note and the projects it fits |
+| `add_source` | Record a link found for a card (its repo, homepage, docs, package), with a kind, a note and how sure you are. Shown under "Sources found"; never replaces the link the card was saved from, and the server never opens it |
+| `link_cards` | Link two cards (`found_in`, `part_of`, `same_as`, `alternative_to`, `works_with`) or remove a link. Shown under "Related cards" on both |
 | `list_folders` | Your folders (id + name), for filing |
 | `file_card` | Put a card into (or take it out of) one of your folders |
 
@@ -107,6 +109,29 @@ surfaces suggestions (and applies the ones you allow).
 
 **Settings → ChatGPT** lists every app currently authorized against your account, each
 with a **Revoke** button that invalidates its tokens immediately.
+
+### Service keys (for programs)
+
+A program that runs unattended, such as Maestro's scout, can't sign in and press
+"Allow". An admin makes it a key instead: **Admin → Keys**, give it a name and a
+lifetime (90 days unless you pick otherwise, a year at most). The key is shown once;
+only its hash is stored. The program sends it as a bearer token:
+
+```
+POST https://<PUBLIC_URL host>/mcp-server/mcp
+Authorization: Bearer vvk_...
+```
+
+A key:
+
+- reads what the admin who made it reads (shared cards and that admin's private ones);
+- writes only `set_review`, `add_source` and `link_cards`, in the admin's name, marked
+  "via <key name>" on the card. Every other writing tool (`add_to_library`,
+  `list_captures`, `edit_card`, `list_folders`, `file_card`) refuses it;
+- stops at its expiry date, when it is revoked (**Admin → Keys → Revoke**), or when the
+  admin who made it is deactivated. Revoking a key touches nothing else.
+
+Keep the key in a file only its program can read (mode 0600), never in a repository.
 
 ## Notes
 

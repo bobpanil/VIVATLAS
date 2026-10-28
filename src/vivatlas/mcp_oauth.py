@@ -12,6 +12,9 @@ to it (private + shared), so ChatGPT sees exactly what that user sees.
 
 Access/refresh tokens live in the DB (hashed, like sessions). Auth codes and pending
 consents are short-lived and kept in memory (single process; they last minutes).
+
+A service key (service_keys.py, made in Admin, Keys) is also accepted as a bearer
+token here: it acts as the admin who made it, with a narrower scope.
 """
 
 import time
@@ -27,7 +30,7 @@ from mcp.server.auth.provider import (
 )
 from mcp.shared.auth import OAuthClientInformationFull, OAuthToken
 
-from vivatlas import security
+from vivatlas import security, service_keys
 from vivatlas.db import session_scope
 from vivatlas.models import OAuthClient
 from vivatlas.models import OAuthToken as OAuthTokenRow
@@ -173,6 +176,19 @@ class VivatlasOAuthProvider(OAuthAuthorizationServerProvider):
 
     async def load_access_token(self, token: str) -> AccessToken | None:
         with session_scope() as s:
+            if token.startswith(service_keys.KEY_PREFIX):
+                key = service_keys.find_active(s, token)
+                if key is not None:
+                    service_keys.touch(key)
+                    # Acts as its maker, but only with the review scope: the writing
+                    # tools other than set_review, add_source and link_cards refuse it.
+                    return AccessToken(
+                        token=token,
+                        client_id=service_keys.client_id(key),
+                        scopes=[service_keys.SCOPE_REVIEW],
+                        expires_at=service_keys.expires_epoch(key),
+                        subject=str(key.user_id),
+                    )
             row = _active_token(s, token, "access")
             if row is None:
                 return None

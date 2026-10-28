@@ -81,6 +81,8 @@ async def test_all_tools_are_registered():
         "list_captures",
         "edit_card",
         "set_review",
+        "add_source",
+        "link_cards",
         "list_folders",
         "file_card",
     }

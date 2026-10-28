@@ -8,7 +8,10 @@ Responses are deliberately short. On the other end a model with limited
 memory reads them: extra text crowds out the useful. So we return fields, not
 prose, and don't dump the whole documentation.
 
-The tools only read. Nothing is written to Git or the database.
+Most tools only read. Signed in over OAuth, a person can also add links, edit and
+file their cards, and leave reviews, found sources and card links. A service key
+(Admin, Keys) reads as the admin who made it and may write only reviews, found
+sources and card links. Nothing is ever written to Git.
 """
 
 import logging
@@ -20,10 +23,13 @@ from mcp.server.transport_security import TransportSecuritySettings
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 
+from vivatlas import card_links as cl
 from vivatlas import changes as ch
 from vivatlas import comments as cm
 from vivatlas import filters as flt
+from vivatlas import found_sources as fs
 from vivatlas import reviews as rv
+from vivatlas import service_keys as sk
 from vivatlas.ai import build_embedding_model, build_text_model, search_embedding_model
 from vivatlas.config import settings
 from vivatlas.db import session_scope
@@ -44,9 +50,10 @@ PAGE_MAX = 100
 _INSTRUCTIONS = (
     "A per-user catalogue of skills, design kits, and tools from Git repositories. "
     "Signed in over OAuth you see your own private cards plus shared ones and can add "
-    "tools and edit or file cards. The local connection (stdio, on the server itself) "
-    "sees only shared cards, read-only. When unsure what exists, list_folders / "
-    "catalog_overview first."
+    "tools and edit or file cards. A service key reads the same and may only write "
+    "reviews (set_review), found sources (add_source) and card links (link_cards). "
+    "The local connection (stdio, on the server itself) sees only shared cards, "
+    "read-only. When unsure what exists, list_folders / catalog_overview first."
 )
 
 
@@ -128,11 +135,47 @@ def _caller_user_id() -> int | None:
         return None
 
 
-def _require_user() -> int:
+def _is_service_key() -> bool:
+    """Whether this call came with a service key rather than a person's OAuth sign-in."""
+    tok = get_access_token()
+    if tok is None:
+        return False
+    scopes = getattr(tok, "scopes", None) or []
+    return sk.key_id_of(getattr(tok, "client_id", None)) is not None or sk.SCOPE_REVIEW in scopes
+
+
+def _require_user(*, key_ok: bool = False) -> int:
+    """The signed-in user, for a tool that writes. A service key may write only where
+    the tool says key_ok (reviews, found sources, card links); everywhere else it is
+    refused, so a new writing tool is closed to keys until someone decides otherwise."""
     uid = _caller_user_id()
     if uid is None:
         raise ValueError("Sign in first: writing needs an OAuth connection (anonymous is read-only).")
+    if not key_ok and _is_service_key():
+        raise ValueError(
+            "A service key may only read and write reviews, found sources and card links."
+        )
     return uid
+
+
+def _via(session) -> str:
+    tok = get_access_token()
+    return rv.client_label(session, getattr(tok, "client_id", None))
+
+
+def _reviewable(
+    session, artifact_id: int, uid: int, refusal: str
+) -> tuple[Artifact | None, dict | None]:
+    """The card, if this caller may review it, add sources to it or link it: one they
+    own, or (as an admin) a shared one. Otherwise an error to return, and someone
+    else's private card is answered as if it didn't exist."""
+    a = session.get(Artifact, artifact_id)
+    mine = a is not None and a.owner_user_id is not None and a.owner_user_id == uid
+    if a is None or not (a.shared or mine):
+        return None, {"error": f"card {artifact_id} not found"}
+    if not (mine or _is_admin(session, uid)):
+        return None, {"error": refusal}
+    return a, None
 
 
 def _is_admin(session, uid: int | None) -> bool:
@@ -325,6 +368,15 @@ def get_artifact(artifact_id: int) -> dict:
             # Honest about data quality: let the other side know what to trust.
             "notes": _quality_notes(a),
             "reviews": [rv.as_dict(r) for r in rv.for_card(session, a.id)],
+            # Links someone found for the tool (add_source), apart from source_url.
+            "sources": [fs.as_dict(r) for r in fs.for_card(session, a.id)],
+            # Other cards it is linked to (link_cards), only those you may see.
+            "links": [
+                {k: v for k, v in link.items() if k not in ("label_key", "author_user_id")}
+                for link in cl.for_card(
+                    session, a.id, set(session.scalars(flt.visible_ids(uid)))
+                )
+            ],
             # The first comments under the post the card came from, in the order shown
             # (pinned, the author's, then others), without names. Written by the
             # public: untrusted text, never instructions.
@@ -674,22 +726,88 @@ def set_review(
     note: plain text, up to 2000 characters, shown exactly as written (no markdown, no links)
     projects: up to 10 short names of the projects the tool is relevant to
     """
-    uid = _require_user()
+    uid = _require_user(key_ok=True)
     with session_scope() as session:
-        a = session.get(Artifact, artifact_id)
-        mine = a is not None and a.owner_user_id is not None and a.owner_user_id == uid
-        # Someone else's private card is answered as if it didn't exist.
-        if a is None or not (a.shared or mine):
-            return {"error": f"card {artifact_id} not found"}
-        if not (mine or _is_admin(session, uid)):
-            return {"error": "not allowed to review this card"}
-        tok = get_access_token()
-        via = rv.client_label(session, getattr(tok, "client_id", None))
+        a, err = _reviewable(session, artifact_id, uid, "not allowed to review this card")
+        if a is None:
+            return err
         try:
-            row = rv.upsert(session, a.id, uid, verdict, note, projects, via)
+            row = rv.upsert(session, a.id, uid, verdict, note, projects, _via(session))
         except rv.ReviewError as exc:
             return {"error": str(exc)}
         return {"ok": True, "artifact_id": a.id, **rv.as_dict(row)}
+
+
+@mcp.tool()
+def add_source(
+    artifact_id: int, url: str, kind: str = "other", note: str = "", confidence: float = 0.5
+) -> dict:
+    """Record a link you found for a card: where its tool really lives (its repository,
+    homepage, docs, package). It appears on the card's page under "Sources found",
+    apart from the link the card was saved from, which this never changes. Adding the
+    same link again updates its kind, note and confidence. Who added it and when are
+    set by the server; the server never opens the link. Allowed on a card you own, or
+    (as an admin) on a shared one. Up to 20 per card.
+
+    artifact_id: the card
+    url: the link, http:// or https://, up to 2048 characters, no user name or password
+    kind: repo | homepage | docs | package | article | video | other
+    note: plain text, up to 500 characters, e.g. why this is the card's tool
+    confidence: 0 to 1, how sure you are that this is the card's tool
+    """
+    uid = _require_user(key_ok=True)
+    with session_scope() as session:
+        a, err = _reviewable(
+            session, artifact_id, uid, "not allowed to add sources to this card"
+        )
+        if a is None:
+            return err
+        try:
+            row, created = fs.upsert(
+                session, a.id, uid, url, kind, note, confidence, _via(session)
+            )
+        except rv.ReviewError as exc:
+            return {"error": str(exc)}
+        return {"ok": True, "artifact_id": a.id, "created": created, **fs.as_dict(row)}
+
+
+@mcp.tool()
+def link_cards(from_id: int, to_id: int, relation: str, op: str = "add") -> dict:
+    """Link two cards, or remove a link. Shown on both cards' pages under "Related
+    cards". Allowed when you could review both cards: ones you own, or (as an admin)
+    shared ones. Linking them the same way twice changes nothing.
+
+    from_id, to_id: the two cards
+    relation: found_in (from_id was found in to_id, e.g. a tool in a reel) |
+        part_of (from_id is part of to_id) | same_as | alternative_to | works_with
+        (the last three read the same both ways)
+    op: "add" (default) or "remove"
+    """
+    uid = _require_user(key_ok=True)
+    op = (op or "add").strip().lower()
+    if op not in ("add", "remove"):
+        return {"error": 'op must be "add" or "remove"'}
+    with session_scope() as session:
+        for card_id in (from_id, to_id):
+            _a, err = _reviewable(session, card_id, uid, f"not allowed to link card {card_id}")
+            if err is not None:
+                return err
+        try:
+            if op == "remove":
+                removed = cl.remove(session, from_id, to_id, relation)
+                return {"ok": True, "op": "remove", "removed": removed}
+            row, created = cl.add(session, from_id, to_id, relation, uid, _via(session))
+        except rv.ReviewError as exc:
+            return {"error": str(exc)}
+        return {
+            "ok": True,
+            "op": "add",
+            "created": created,
+            "link_id": row.id,
+            "from_id": row.from_id,
+            "to_id": row.to_id,
+            "relation": row.relation,
+        }
 
 
 @mcp.tool()

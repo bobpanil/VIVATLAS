@@ -3707,6 +3707,62 @@ html.card-dragging .side-folders-head {
     margin: 10px 0 0;
 }
 
+/* --- sources found and related cards --------------------------------------
+   Links someone found for the tool, in the same boxes as reviews; the address is
+   shown whole so it reads as what it is. */
+.art-source-url {
+    margin: 8px 0 0;
+    overflow-wrap: anywhere;
+}
+
+.art-related-list {
+    margin: var(--s-sm) 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.art-related-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--hairline-soft);
+}
+
+.art-related-item:last-child {
+    border-bottom: 0;
+}
+
+/* The relation and the card on one line, who and when under them; the remove button
+   stays to the side instead of wrapping onto a line of its own. */
+.art-related-main {
+    display: flex;
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 8px;
+    min-width: 0;
+}
+
+.art-related-main .art-review-by {
+    flex-basis: 100%;
+}
+
+.art-related-item a {
+    overflow-wrap: anywhere;
+}
+
+.art-related-rel {
+    color: var(--mute);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.art-related-del {
+    flex: none;
+    margin: 0;
+}
+
 /* --- the post's own comments on a card ------------------------------------
    The pinned comment and the author's (a reel's tip or prompt), as written. Kept
    in boxes like reviews so they never read as the card's description. */

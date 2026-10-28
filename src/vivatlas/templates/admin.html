@@ -12,6 +12,7 @@
     <button class="settab" type="button" data-tab="folders">{{ t('admin.tab_folders') }}</button>
     <button class="settab" type="button" data-tab="mail">{{ t('admin.tab_mail') }}</button>
     <button class="settab" type="button" data-tab="ai">{{ t('admin.tab_ai') }}</button>
+    <button class="settab" type="button" data-tab="keys">{{ t('admin.tab_keys') }}</button>
 </nav>
 
 <section class="setpanel" data-panel="users">
@@ -122,6 +123,65 @@
     <p class="legend">{{ t('settings.shared_categories_tip') }}</p>
     {{ cm.cat_manage(categories | rejectattr('owned') | list, 'shared', 'catshared', t('settings.new_shared_folder_placeholder'), '/admin') }}
 </div>
+</section>
+
+{# Service keys: for a program (Maestro's scout) on the MCP endpoint, in place of a
+   person signing in. A new key is shown here once; only its hash is kept. #}
+<section class="setpanel" data-panel="keys" hidden>
+    {% if key_err %}<p class="auth-err" role="alert">{{ key_err }}</p>{% endif %}
+    {% if new_key %}
+    <div class="box wide">
+        <p class="legend">{{ t('admin.keys.ready', name=new_key_name) }}</p>
+        <p class="admin-link-box"><input type="text" class="admin-link-field" readonly
+               value="{{ new_key }}" onclick="this.select()" autocomplete="off"
+               aria-label="{{ t('admin.keys.ready', name=new_key_name) }}"></p>
+        {% if mcp_endpoint %}
+        <p class="legend">{{ t('admin.keys.use', url=mcp_endpoint) }}</p>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <div class="box wide">
+        <h3>{{ t('admin.keys.title') }}</h3>
+        <p class="legend">{{ t('admin.keys.tip') }}</p>
+        {% if not mcp_endpoint %}<p class="legend">{{ t('admin.keys.closed') }}</p>{% endif %}
+        <form method="post" action="/admin/keys" class="admin-form invite-form">
+            <label class="fld"><span>{{ t('admin.keys.name') }}</span>
+                <input type="text" name="name" maxlength="80" required
+                       placeholder="maestro-scout" autocomplete="off"></label>
+            <label class="fld"><span>{{ t('admin.keys.days') }}</span>
+                <input type="number" name="days" min="1" max="{{ key_max_days }}"
+                       value="{{ key_days }}"></label>
+            <button class="cta" type="submit">{{ t('admin.keys.create') }}</button>
+        </form>
+    </div>
+
+    {% if service_keys %}
+    <div class="box wide">
+        <ul class="admin-users">
+            {% for k in service_keys %}
+            <li class="admin-user{% if k.status != 'active' %} off{% endif %}">
+                <div class="admin-user-main">
+                    <span class="admin-user-name">{{ k.name }}</span>
+                    <span class="admin-user-email">{{ k.hint }}… · {{ t('admin.keys.reads_as', name=k.reads_as) }}</span>
+                    <span class="admin-user-email">{{ t('admin.keys.dates', created=k.created, expires=k.expires) }}{% if k.last_used %} · {{ t('admin.keys.last_used', day=k.last_used) }}{% endif %}</span>
+                </div>
+                <div class="admin-user-tags">
+                    <span class="admin-tag{% if k.status == 'active' %} admin-tag-on{% else %} admin-tag-off{% endif %}">{{ t('admin.keys.status.' ~ k.status) }}</span>
+                </div>
+                {% if k.status == 'active' %}
+                <div class="admin-user-actions">
+                    <form method="post" action="/admin/keys/{{ k.id }}/revoke"
+                          data-confirm="{{ t('admin.keys.revoke_confirm', name=k.name) }}">
+                        <button class="btn-secondary btn-danger" type="submit">{{ t('admin.keys.revoke') }}</button>
+                    </form>
+                </div>
+                {% endif %}
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
 </section>
 
 <section class="setpanel" data-panel="mail" hidden>

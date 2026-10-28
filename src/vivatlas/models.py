@@ -795,6 +795,94 @@ class ArtifactReview(Base):
     author: Mapped["User"] = relationship()
 
 
+# What a found link is. A closed list: the page labels each one from it.
+SOURCE_KINDS = ("repo", "homepage", "docs", "package", "article", "video", "other")
+
+
+class ArtifactSource(Base):
+    """A link someone found for a card: where the tool really lives (its repository,
+    homepage, docs, package), kept apart from the link the card was saved from.
+
+    Written through the MCP add_source tool, usually by an AI agent that has just read
+    untrusted pages, so found_sources.py checks every field and the page shows the link
+    as "found by" its author, never as the card's own source. The server never opens
+    these links. One row per link per card: adding the same link again updates it."""
+
+    __tablename__ = "artifact_sources"
+    __table_args__ = (UniqueConstraint("artifact_id", "url"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    artifact_id: Mapped[int] = mapped_column(
+        ForeignKey("artifacts.id", ondelete="CASCADE"), index=True
+    )
+    url: Mapped[str] = mapped_column(String(2048))
+    kind: Mapped[str] = mapped_column(String(16), default="other")
+    note: Mapped[str] = mapped_column(Text, default="")
+    # 0..1, how sure the finder is that this is the card's tool.
+    confidence: Mapped[float] = mapped_column(default=0.5)
+    author_user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    via: Mapped[str] = mapped_column(String(120), default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=_now, onupdate=_now
+    )
+
+    author: Mapped["User"] = relationship()
+
+
+# How two cards relate. found_in and part_of have a direction (from_id is found in /
+# part of to_id); the rest read the same both ways and are stored low id first.
+CARD_RELATIONS = ("found_in", "part_of", "same_as", "alternative_to", "works_with")
+SYMMETRIC_RELATIONS = ("same_as", "alternative_to", "works_with")
+
+
+class CardLink(Base):
+    """A link between two cards, e.g. a tool and the reel it was found in. Written
+    through the MCP link_cards tool; shown on both cards, each only to someone who may
+    see the other card too."""
+
+    __tablename__ = "card_links"
+    __table_args__ = (UniqueConstraint("from_id", "to_id", "relation"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    from_id: Mapped[int] = mapped_column(
+        ForeignKey("artifacts.id", ondelete="CASCADE"), index=True
+    )
+    to_id: Mapped[int] = mapped_column(ForeignKey("artifacts.id", ondelete="CASCADE"), index=True)
+    relation: Mapped[str] = mapped_column(String(24))
+    author_user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    via: Mapped[str] = mapped_column(String(120), default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+    author: Mapped["User"] = relationship()
+
+
+class ServiceKey(Base):
+    """A key a program (Maestro's scout) uses on the MCP endpoint instead of a person
+    signing in. It reads what the person who made it can read and may write only
+    reviews, found sources and card links: no edits, no filing, no adding. Only its
+    hash is stored; it has an expiry and is revoked on its own, apart from every
+    session and OAuth token. See service_keys.py."""
+
+    __tablename__ = "service_keys"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(80))
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True, index=True)
+    # The first characters of the key, to tell keys apart in the list. Not secret.
+    hint: Mapped[str] = mapped_column(String(16), default="")
+    # The person who made it: the key reads as them and writes in their name.
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    last_used_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+
+    user: Mapped["User"] = relationship()
+
+
 CAPTURE_STATUSES = ("pending", "running", "done", "failed")
 
 

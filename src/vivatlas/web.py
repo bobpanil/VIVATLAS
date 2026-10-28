@@ -22,11 +22,13 @@ from sqlalchemy import case, func, or_, select, text
 from sqlalchemy import delete as sa_delete
 from sqlalchemy import update as sa_update
 
+from vivatlas import card_links as cl
 from vivatlas import cardtext, caticons, catnames, demo, i18n, security
 from vivatlas import categories as catperm
 from vivatlas import changes as ch
 from vivatlas import comments as cm
 from vivatlas import filters as flt
+from vivatlas import found_sources as fs
 from vivatlas import purposes as pur
 from vivatlas import reviews as rv
 from vivatlas.ai import build_embedding_model, build_text_model, search_embedding_model
@@ -47,7 +49,9 @@ from vivatlas.models import (
     Artifact,
     ArtifactCategory,
     ArtifactReview,
+    ArtifactSource,
     ArtifactTag,
+    CardLink,
     Category,
     Change,
     Embedding,
@@ -595,6 +599,27 @@ def artifact_page(request: Request, artifact_id: int) -> HTMLResponse:
             }
             for r in rv.for_card(session, a.id)
         ]
+        # Links someone found for the tool, and other cards this one is linked to (only
+        # those this viewer may see). Same rule for removing as reviews.
+        sources = [
+            {
+                **fs.as_dict(r),
+                "updated": r.updated_at.strftime("%Y-%m-%d") if r.updated_at else "",
+                "confidence_pct": round(r.confidence * 100),
+                "can_remove": moderator or r.author_user_id == user_id,
+            }
+            for r in fs.for_card(session, a.id)
+        ]
+        related = [
+            {
+                **link,
+                "created": link["created"][:10],
+                "can_remove": moderator or link["author_user_id"] == user_id,
+            }
+            for link in cl.for_card(
+                session, a.id, set(session.scalars(flt.visible_ids(user_id)))
+            )
+        ]
 
         return templates.TemplateResponse(
             request,
@@ -602,6 +627,8 @@ def artifact_page(request: Request, artifact_id: int) -> HTMLResponse:
             {
                 "a": a,
                 "reviews": reviews,
+                "sources": sources,
+                "related": related,
                 # The post's pinned and author's comments (a tip, a prompt), as written.
                 "author_comments": cm.from_author(cm.loads(a.comments_json)),
                 # The card's own words in the reader's language (name included), or
@@ -770,6 +797,10 @@ def _delete_artifact(session, art: Artifact, actor_user_id: int) -> None:
     session.execute(sa_delete(UpstreamLink).where(UpstreamLink.artifact_id == aid))
     session.execute(sa_delete(Favorite).where(Favorite.artifact_id == aid))
     session.execute(sa_delete(ArtifactReview).where(ArtifactReview.artifact_id == aid))
+    session.execute(sa_delete(ArtifactSource).where(ArtifactSource.artifact_id == aid))
+    session.execute(
+        sa_delete(CardLink).where((CardLink.from_id == aid) | (CardLink.to_id == aid))
+    )
     session.execute(sa_update(Change).where(Change.artifact_id == aid).values(artifact_id=None))
 
     # We mark the repository as removed by the user and bury it: otherwise the next scan
@@ -831,6 +862,63 @@ def delete_review(request: Request, artifact_id: int, review_id: int) -> Respons
 
     if "application/json" in request.headers.get("accept", ""):
         return JSONResponse({"ok": True, "deleted": review_id})
+    return RedirectResponse(f"/a/{artifact_id}", status_code=303)
+
+
+def _may_moderate(request: Request, session, artifact_id: int, author_user_id) -> bool:
+    """The rule for taking a review, a found source or a card link off a card: its
+    owner may, an admin may on a shared card, and its author always may. Raises 404
+    for a card this person can't see."""
+    user_id = getattr(request.state, "user_id", None)
+    if user_id is None:
+        raise HTTPException(401, i18n.msg(request, "err.login_required"))
+    art = session.get(Artifact, artifact_id)
+    mine = art is not None and art.owner_user_id is not None and art.owner_user_id == user_id
+    if art is None or not (art.shared or mine):
+        raise HTTPException(404, i18n.msg(request, "err.artifact_not_found"))
+    is_admin = getattr(request.state, "is_admin", False)
+    return mine or (is_admin and art.shared) or author_user_id == user_id
+
+
+@router.post("/artifact/{artifact_id}/source/{source_id}/delete")
+def delete_source(request: Request, artifact_id: int, source_id: int) -> Response:
+    """Remove a found source from a card. Same rule as removing a review."""
+    with session_scope() as session:
+        row = session.get(ArtifactSource, source_id)
+        if row is not None and row.artifact_id != artifact_id:
+            row = None
+        allowed = _may_moderate(request, session, artifact_id, row and row.author_user_id)
+        if row is None:
+            raise HTTPException(404, i18n.msg(request, "err.artifact_not_found"))
+        if not allowed:
+            raise HTTPException(403)
+        session.delete(row)
+
+    if "application/json" in request.headers.get("accept", ""):
+        return JSONResponse({"ok": True, "deleted": source_id})
+    return RedirectResponse(f"/a/{artifact_id}", status_code=303)
+
+
+@router.post("/artifact/{artifact_id}/link/{link_id}/delete")
+def delete_card_link(request: Request, artifact_id: int, link_id: int) -> Response:
+    """Remove a link between two cards, from the page of either. Same rule as removing
+    a review, judged on the card whose page it is; the other card must be one this
+    person can see, or they wouldn't have been shown the link."""
+    user_id = getattr(request.state, "user_id", None)
+    with session_scope() as session:
+        row = session.get(CardLink, link_id)
+        if row is not None and artifact_id not in (row.from_id, row.to_id):
+            row = None
+        allowed = _may_moderate(request, session, artifact_id, row and row.author_user_id)
+        other = row and (row.to_id if row.from_id == artifact_id else row.from_id)
+        if row is None or other not in set(session.scalars(flt.visible_ids(user_id))):
+            raise HTTPException(404, i18n.msg(request, "err.artifact_not_found"))
+        if not allowed:
+            raise HTTPException(403)
+        session.delete(row)
+
+    if "application/json" in request.headers.get("accept", ""):
+        return JSONResponse({"ok": True, "deleted": link_id})
     return RedirectResponse(f"/a/{artifact_id}", status_code=303)
 
 

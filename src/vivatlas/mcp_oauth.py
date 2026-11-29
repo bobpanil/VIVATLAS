@@ -32,7 +32,7 @@ from mcp.shared.auth import OAuthClientInformationFull, OAuthToken
 
 from vivatlas import security, service_keys
 from vivatlas.db import session_scope
-from vivatlas.models import OAuthClient
+from vivatlas.models import OAuthClient, User
 from vivatlas.models import OAuthToken as OAuthTokenRow
 
 SCOPE = "vivatlas"  # a single scope — full access as the signed-in user
@@ -81,6 +81,12 @@ def _active_token(session, raw: str, kind: str) -> OAuthTokenRow | None:
         .first()
     )
     if row is None or row.revoked_at is not None:
+        return None
+    # A token is only as good as the account behind it. Checked on every use, so
+    # disabling or deleting a person stops their assistants at once, whether or not
+    # anyone remembered to revoke the tokens.
+    user = session.get(User, row.user_id)
+    if user is None or not user.is_active:
         return None
     exp = row.expires_at
     if exp is not None:

@@ -20,6 +20,8 @@
         <div class="auth-card">
             <h1>{{ t('mcp.consent.title') }}</h1>
             <p class="auth-lede">{{ t('mcp.consent.lede', client=client_name) }}</p>
+            <p class="auth-note">{{ t('mcp.consent.goes_to') }} <strong dir="ltr">{{ goes_to }}</strong></p>
+            <p class="auth-note">{{ t('mcp.consent.check') }}</p>
             <p class="auth-note">{{ t('mcp.consent.scope') }}</p>
             <p class="auth-note">{{ t('mcp.consent.account', account=account) }}</p>
             <form method="post" action="/mcp/consent" class="mcp-consent-actions">

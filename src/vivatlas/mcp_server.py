@@ -33,6 +33,7 @@ from vivatlas import service_keys as sk
 from vivatlas.ai import build_embedding_model, build_text_model, search_embedding_model
 from vivatlas.config import settings
 from vivatlas.db import session_scope
+from vivatlas.links import is_web_link
 from vivatlas.mcp_oauth import SCOPE
 from vivatlas.models import Artifact, ArtifactReview, ArtifactTag, Repository, Tag, User
 from vivatlas.recommender import NO_MATCH_THRESHOLD
@@ -464,9 +465,13 @@ def list_changes(after_id: int = 0, limit: int = 50) -> dict:
 def list_tags(limit: int = 30) -> dict:
     """All catalogue tags with the number of tools for each."""
     with session_scope() as session:
+        # Counted over the cards the caller may see: a tag that only sits on
+        # someone else's private card is not theirs to learn of.
+        vis = flt.visible_ids(_caller_user_id())
         rows = session.execute(
             select(Tag.slug, func.count(ArtifactTag.id))
             .join(ArtifactTag, ArtifactTag.tag_id == Tag.id)
+            .where(ArtifactTag.artifact_id.in_(vis))
             .group_by(Tag.id)
             .order_by(func.count(ArtifactTag.id).desc())
             .limit(limit)
@@ -613,6 +618,8 @@ async def add_to_library(
     url = (url or "").strip()
     if not url:
         return {"error": "url is required"}
+    if not is_web_link(url):
+        return {"error": "url must be a web link starting with http:// or https://"}
     note = (text or "").strip()
     kept = cm.clean(comments) if comments else []
     try:

@@ -109,7 +109,8 @@ Everything optional lives in `.env` (or the container's environment); [.env.exam
 | Setting | What it's for |
 |---|---|
 | `GOOGLE_API_KEY`, `OLLAMA_URL` | The AI that writes descriptions and picks pictures. Either works; both is fine. Also settable in the admin panel. |
-| `TRUSTED_PROXIES` | If Cloudflare, Traefik or nginx terminates TLS in front of VIVATLAS. Without it, cookies go out without `Secure`. |
+| `TRUSTED_PROXIES` | If Cloudflare, Traefik or nginx terminates TLS in front of VIVATLAS. Lets VIVATLAS see the real scheme and visitor address behind the proxy (sign-in lockouts and links it builds rely on them). |
+| `FETCH_ALLOW_HOSTS` | VIVATLAS refuses to fetch saved links, README pictures and the like from private addresses (your LAN, localhost, cloud metadata), so a saved link cannot be used to look inside your network. If you do keep pages worth saving on the LAN, name them here: host names, `*.suffix`, addresses or networks, comma-separated (`wiki.lan, 192.168.1.0/24`). A Git host you connect as a source is allowed for its own requests without this. |
 | `IMAGE_MODEL` | Have pictures *drawn* for cards that offer none — a Google image model (needs billing) or `pollinations:flux` (free, keyless, soft). Empty means the designed covers, which is the default and looks better than you'd think. |
 
 ## The rules it lives by

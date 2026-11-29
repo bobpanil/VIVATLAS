@@ -11,6 +11,7 @@ never stored in plaintext anywhere.
 
 import ipaddress
 from dataclasses import dataclass
+from urllib.parse import urlsplit
 
 from fastapi import Request
 from sqlalchemy.orm import Session
@@ -190,14 +191,19 @@ def save_smtp(
     from_addr: str,
     from_name: str,
     password: str | None = None,
-) -> None:
+) -> bool:
     """Save the email settings.
 
     We touch the password ONLY if a non-empty string is passed: an empty field
     in the form means "keep the existing one", not "wipe it" — otherwise every
     save of other fields would silently blank the password. Exactly like with
     one's own source tokens in settings.
+
+    The one exception: the saved password is for the server it was typed for. If
+    the host changes and no password comes with it, the old one is forgotten rather
+    than sent to the new address. Returns True when that happened.
     """
+    old_host = get(session, SMTP_HOST, "").strip().lower()
     set(session, SMTP_HOST, host.strip())
     set(session, SMTP_PORT, str(int(port)))
     set(session, SMTP_SECURITY, _clean_security(security_mode))
@@ -206,6 +212,11 @@ def save_smtp(
     set(session, SMTP_FROM_NAME, from_name.strip() or "VIVATLAS")
     if password:
         set(session, SMTP_PASSWORD_ENC, security.encrypt_secret(password))
+        return False
+    if host.strip().lower() != old_host and get(session, SMTP_PASSWORD_ENC, ""):
+        set(session, SMTP_PASSWORD_ENC, "")
+        return True
+    return False
 
 
 def smtp_password_mask(session: Session) -> str:
@@ -286,7 +297,9 @@ def apply_config_overrides(session: Session) -> None:
             value = security.decrypt_secret(raw) if secret else raw
             # Secret didn't decrypt (SECRET_KEY was changed) — don't overwrite
             # the working value from .env with empty, roll back to it instead.
-            if secret and not value:
+            if secret and raw == _FORGOTTEN:
+                value = ""  # dropped on purpose: not even the one from .env
+            elif secret and not value:
                 value = _env_defaults.get(key, "")
         else:
             value = _env_defaults.get(key, "")
@@ -314,10 +327,60 @@ def config_view(session: Session) -> list[dict]:
     return rows
 
 
-def save_config(session: Session, values: dict[str, str | None]) -> None:
+# A secret that travels to an address an admin can edit: the token is sent to
+# whatever host the address names.
+_SECRET_OF_ADDRESS = {CFG_GITEA_URL: CFG_GITEA_TOKEN, CFG_OLLAMA_URL: CFG_OLLAMA_KEY}
+
+# Stored in place of a secret that was dropped on purpose. Not valid ciphertext, so
+# it can never be mistaken for a token; apply_config_overrides reads it as "none",
+# where an empty value would mean "use the one from .env".
+_FORGOTTEN = "-"
+
+
+def _where(address: str) -> tuple[str, str]:
+    """(scheme, host) of an address, lower-cased; ("", "") if there is none."""
+    address = (address or "").strip()
+    if not address:
+        return "", ""
+    try:
+        parts = urlsplit(address if "://" in address else "//" + address)
+        return parts.scheme.lower(), (parts.hostname or "").lower()
+    except ValueError:
+        return "", ""
+
+
+def _moved(old: str, new: str) -> bool:
+    """True if `new` sends a token somewhere `old` did not: another host, or the
+    same host without TLS. A new port or path on the same host is the same place."""
+    (old_scheme, old_host), (new_scheme, new_host) = _where(old), _where(new)
+    if not new_host:
+        return False  # no address, so nothing is sent anywhere
+    return new_host != old_host or (old_scheme == "https" and new_scheme == "http")
+
+
+def save_config(session: Session, values: dict[str, str | None]) -> list[str]:
     """Save configuration edits. For secrets an empty field = "keep the existing
     one" (like the SMTP password); for non-secrets empty = clear (revert to
-    .env). After writing we immediately overlay onto settings."""
+    .env). After writing we immediately overlay onto settings.
+
+    One exception to "keep the existing one": a token belongs to the host it was
+    typed for. When an address moves to another host and no token comes with it,
+    the saved token is dropped instead of being sent to the new host on the next
+    scan. Otherwise anyone who can edit the address (a promoted admin, a hijacked
+    session) could read the token by pointing the address at their own server.
+    Returns the keys of the secrets dropped this way."""
+    from vivatlas.config import settings
+
+    _capture_env_defaults()
+    dropped: list[str] = []
+    for address_key, secret_key in _SECRET_OF_ADDRESS.items():
+        if address_key not in values or (values.get(secret_key) or "").strip():
+            continue
+        old = getattr(settings, _CONFIG_MAP[address_key][0]) or ""
+        new = (values[address_key] or "").strip() or _env_defaults.get(address_key, "")
+        if _moved(old, new) and getattr(settings, _CONFIG_MAP[secret_key][0]):
+            set(session, secret_key, _FORGOTTEN)
+            dropped.append(secret_key)
     for key, (_attr, secret) in _CONFIG_MAP.items():
         if key not in values:
             continue
@@ -328,3 +391,4 @@ def save_config(session: Session, values: dict[str, str | None]) -> None:
         else:
             set(session, key, value)
     apply_config_overrides(session)
+    return dropped

@@ -111,6 +111,16 @@ class Settings(BaseSettings):
     # clients reach VIVATLAS by that name too.
     mcp_allowed_hosts: str = ""
 
+    # Private addresses VIVATLAS may fetch from, comma-separated: host names
+    # ("wiki.lan", "*.home.arpa"), addresses ("192.168.1.20") or networks
+    # ("10.0.0.0/8"). Saved links, README pictures and pages are fetched only from
+    # public addresses, so that "save this link" cannot be used to reach the router,
+    # the NAS or a cloud metadata address (netguard.py). A Git host connected as a
+    # source is always allowed for its own files and needs no entry here. Add one
+    # only if people save links to pages on your own network and want their
+    # captions and pictures read.
+    fetch_allow_hosts: str = ""
+
     # Who is allowed to say "this request really arrived over https".
     #
     # Behind a proxy that terminates TLS (Cloudflare, Traefik, nginx) the request

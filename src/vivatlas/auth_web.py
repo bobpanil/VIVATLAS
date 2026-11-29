@@ -14,7 +14,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 from sqlalchemy import select
 
-from vivatlas import auth, i18n, mailer, runtime_settings, security, twofactor, usericons
+from vivatlas import auth, i18n, links, mailer, runtime_settings, security, usericons
 from vivatlas.db import session_scope
 from vivatlas.models import User
 
@@ -32,7 +32,7 @@ def _page(request: Request, step: str, **extra) -> HTMLResponse:
 
 
 def _secure(request: Request) -> bool:
-    return request.url.scheme == "https"
+    return auth.is_https(request)
 
 
 # --- first run: create the owner ------------------------------------------
@@ -160,19 +160,14 @@ def login_2fa(
         if user is None or not user.is_active:
             return RedirectResponse("/login", status_code=303)
 
-        if use_backup:
-            good = twofactor.use_backup_code(session, user, code)
-        else:
-            good = twofactor.verify_totp(user, code)
-
-        if not good:
-            return _page(
-                request,
-                "totp",
-                error=i18n.translate("auth.err.totp_bad", getattr(request.state, "lang", "en")),
-                next=dest,
-                backup=bool(use_backup),
-            )
+        step = auth.check_second_step(session, user, code, bool(use_backup))
+        if not step.ok:
+            lang = getattr(request.state, "lang", "en")
+            if step.locked_minutes:
+                error = i18n.translate("auth.err.locked", lang, minutes=step.locked_minutes)
+            else:
+                error = i18n.translate("auth.err.totp_bad", lang)
+            return _page(request, "totp", error=error, next=dest, backup=bool(use_backup))
 
         response = RedirectResponse(dest, status_code=303)
         auth.open_session(session, user, request, response)
@@ -458,6 +453,4 @@ def _validate(email: str, password: str, password2: str) -> str:
 def _safe_next(target: str) -> str:
     """Where to return after sign-in. Only an internal path: a foreign address in
     next is an open redirect, used to lead to a fake sign-in page."""
-    if target.startswith("/") and not target.startswith("//"):
-        return target
-    return "/"
+    return links.local_path(target)

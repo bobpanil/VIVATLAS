@@ -45,14 +45,21 @@ def detect_from_mirror(original_url: str) -> UpstreamRef | None:
     """Gitea itself knows where the repository was brought from. The most reliable case."""
     if not original_url:
         return None
-    m = re.search(r"github\.com/([\w.\-]+)/([\w.\-]+?)(?:\.git)?/?$", original_url)
+    # Anchored on the host: "github.com/a/b" at the tail of some other address
+    # (or of a `javascript:` string) is not a GitHub repository. The link shown on
+    # the card is rebuilt from the two names, never copied from the host's reply.
+    m = re.match(
+        r"(?:https?://|git@|ssh://git@)?(?:www\.)?github\.com[/:]([\w.\-]+)/([\w.\-]+?)(?:\.git)?/?$",
+        original_url.strip(),
+        re.I,
+    )
     if not m:
         return None
     return UpstreamRef(
         kind="gitea-mirror",
         repo=f"{m.group(1)}/{m.group(2)}",
         path="",
-        url=original_url,
+        url=f"https://github.com/{m.group(1)}/{m.group(2)}",
         discovered_by="Gitea: this is a mirror",
     )
 

@@ -16,9 +16,10 @@ from typing import Annotated
 from fastapi import APIRouter, Body, Request, Response
 from fastapi.responses import JSONResponse
 
-from vivatlas import auth, i18n, qrlogin, twofactor
+from vivatlas import auth, i18n, qrlogin
 from vivatlas.captures import QueueBusy
 from vivatlas.db import session_scope
+from vivatlas.links import is_web_link
 from vivatlas.models import User
 from vivatlas.web import ext_capture
 
@@ -88,15 +89,13 @@ def ext_mfa(request: Request, payload: Annotated[dict, Body()]) -> JSONResponse:
                 {"ok": False, "error": i18n.translate("auth.err.bad_credentials", lang)},
                 status_code=401,
             )
-        good = (
-            twofactor.use_backup_code(session, user, code)
-            if use_backup
-            else twofactor.verify_totp(user, code)
-        )
-        if not good:
-            return JSONResponse(
-                {"ok": False, "error": i18n.translate("auth.err.totp_bad", lang)}, status_code=401
-            )
+        step = auth.check_second_step(session, user, code, use_backup)
+        if not step.ok:
+            if step.locked_minutes:
+                error = i18n.translate("auth.err.locked", lang, minutes=step.locked_minutes)
+            else:
+                error = i18n.translate("auth.err.totp_bad", lang)
+            return JSONResponse({"ok": False, "error": error}, status_code=401)
         return _session_response(session, user, request, {"mfa_required": False})
 
 
@@ -170,6 +169,12 @@ async def ext_add(request: Request, payload: Annotated[dict, Body()]) -> JSONRes
     if not url and not text.strip():
         return JSONResponse(
             {"ok": False, "error": i18n.translate("add.err.need_input", lang)}, status_code=400
+        )
+    # A browser tab can be `chrome://...`, `file:///...` or worse; only a web
+    # address is saved as a link (links.py).
+    if url and not is_web_link(url):
+        return JSONResponse(
+            {"ok": False, "error": i18n.translate("add.err.bad_link", lang)}, status_code=400
         )
     try:
         result = await ext_capture(url, title, text, user_id, shared)

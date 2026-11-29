@@ -28,6 +28,7 @@ from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
 from vivatlas.db import session_scope
+from vivatlas.links import safe_link
 from vivatlas.models import CAPTURE_STATUSES, CaptureJob
 
 log = logging.getLogger(__name__)
@@ -139,7 +140,9 @@ async def enqueue(
     from vivatlas.comments import dumps
 
     fields = {
-        "url": (url or "").strip()[:URL_MAX],
+        # Callers refuse a non-web address with a message of their own; this is the
+        # last gate, so nothing else ever reaches the worker as a link.
+        "url": safe_link((url or "").strip()[:URL_MAX]),
         "title": (title or "").strip()[:TITLE_MAX],
         "text": (text or "")[:TEXT_MAX],
         "text_kind": "note" if text_kind == "note" else "page",

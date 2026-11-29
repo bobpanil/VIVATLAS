@@ -15,7 +15,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Resp
 from fastapi.templating import Jinja2Templates
 from sqlalchemy import select, update
 
-from vivatlas import auth, caticons, i18n, mailer, runtime_settings, security
+from vivatlas import auth, caticons, i18n, links, mailer, runtime_settings, security
 from vivatlas import filters as flt
 from vivatlas import service_keys as sk
 from vivatlas.auth_web import _reset_link_base
@@ -58,6 +58,14 @@ def _owner_or_403(session, request: Request) -> User:
     if me is None or not me.is_owner:
         raise HTTPException(403, i18n.msg(request, "err.owner_only_section"))
     return me
+
+
+def _not_above_owner(request: Request, me: User, target: User) -> None:
+    """An owner's account is touched by owners only. An admin the owner promoted
+    runs the catalogue and its people, but a reset link, a disable or a delete aimed
+    at the owner would hand that admin the whole install."""
+    if target.is_owner and not me.is_owner:
+        raise HTTPException(403, i18n.msg(request, "err.owner_account"))
 
 
 def _config_rows(session, lang: str = "en") -> list[dict]:
@@ -199,6 +207,7 @@ def user_toggle(
             raise HTTPException(404, i18n.msg(request, "err.user_not_found"))
         if target.id == me.id:
             raise HTTPException(400, i18n.msg(request, "err.cant_disable_self"))
+        _not_above_owner(request, me, target)
         if target.is_owner and target.is_active:
             other_owner = session.scalar(
                 select(User).where(
@@ -215,8 +224,11 @@ def user_toggle(
         if not target.is_active:
             for sess in list(target.sessions):
                 session.delete(sess)
+            # And the assistants connected to the account: their tokens act as the
+            # person, so they go with the sessions.
+            auth.revoke_assistants(session, target)
     # Internal path only (not "//..." — otherwise an open redirect to someone else's site).
-    dest = next if next.startswith("/") and not next.startswith("//") else "/admin"
+    dest = links.local_path(next, "/admin")
     return RedirectResponse(dest, status_code=303)
 
 
@@ -238,7 +250,7 @@ def user_set_admin(
         if target.is_owner:
             raise HTTPException(400, i18n.msg(request, "err.cant_change_own_role"))
         target.is_admin = make == "1"
-    dest = next if next.startswith("/") and not next.startswith("//") else "/admin"
+    dest = links.local_path(next, "/admin")
     return RedirectResponse(dest, status_code=303)
 
 
@@ -416,7 +428,7 @@ def config_save(
             runtime_settings.CFG_OLLAMA_URL: ollama_url,
             runtime_settings.CFG_OLLAMA_MODEL: ollama_model,
         }
-        runtime_settings.save_config(
+        dropped = runtime_settings.save_config(
             session, {k: v for k, v in submitted.items() if v is not None}
         )
         session.flush()
@@ -435,9 +447,10 @@ def config_save(
             session.commit()
             modellist.mark_stale()
         lang = getattr(request.state, "lang", "en")
-        return _admin_page(
-            request, session, me, config_msg=i18n.translate("admin.config.saved", lang)
-        )
+        msg = i18n.translate("admin.config.saved", lang)
+        if dropped:
+            msg += " " + i18n.translate("admin.config.token_dropped", lang)
+        return _admin_page(request, session, me, config_msg=msg)
 
 
 # --- sources: scan the shared Gitea/GitHub into the common catalogue --------
@@ -528,7 +541,7 @@ def smtp_save(
     """Save email settings and the site address. An empty password keeps the old one."""
     with session_scope() as session:
         me = _admin_or_403(session, request)
-        runtime_settings.save_smtp(
+        dropped = runtime_settings.save_smtp(
             session,
             host=host,
             port=port,
@@ -541,7 +554,10 @@ def smtp_save(
         runtime_settings.set(session, runtime_settings.SITE_URL, site_url.strip().rstrip("/"))
         session.flush()
         lang = getattr(request.state, "lang", "en")
-        return _admin_page(request, session, me, smtp_msg=i18n.translate("admin.smtp.saved", lang))
+        msg = i18n.translate("admin.smtp.saved", lang)
+        if dropped:
+            msg += " " + i18n.translate("admin.smtp.password_dropped", lang)
+        return _admin_page(request, session, me, smtp_msg=msg)
 
 
 @router.post("/admin/smtp/test", response_class=HTMLResponse)
@@ -685,6 +701,7 @@ def user_delete(request: Request, user_id: int) -> RedirectResponse:
             raise HTTPException(404, i18n.msg(request, "err.user_not_found"))
         if target.id == me.id:
             raise HTTPException(400, i18n.msg(request, "err.cant_delete_self"))
+        _not_above_owner(request, me, target)
         if target.is_owner:
             other = session.scalar(
                 select(User).where(
@@ -708,6 +725,9 @@ def user_reset(
         target = session.get(User, user_id)
         if target is None:
             raise HTTPException(404, i18n.msg(request, "err.user_not_found"))
+        # The link is shown to whoever pressed the button, so resetting an owner is
+        # signing in as the owner.
+        _not_above_owner(request, me, target)
         lang = getattr(request.state, "lang", "en")
         try:
             token = auth.make_reset_token(target)

@@ -27,6 +27,7 @@ class LoginActivity : AppCompatActivity() {
 
     private lateinit var server: String
     private var ticket: String? = null // set once the server asks for the 2FA step
+    private var mfaServer: String = "" // the server that issued the ticket
 
     private lateinit var email: EditText
     private lateinit var password: EditText
@@ -121,8 +122,10 @@ class LoginActivity : AppCompatActivity() {
 
     /**
      * A code came back. It carries the server as well as the pass, so a scan can
-     * sign in a fresh install that was never told an address — but only once we are
-     * sure it is one of ours: anything else is refused here, unsent.
+     * sign in without the address being typed. But a code is only a picture: one
+     * shown by a stranger names the stranger's server. So a code for any server
+     * other than the one this app is set to is never followed silently. The
+     * person is shown the address and asked; saying no sends nothing anywhere.
      */
     private fun onScanned(text: String) {
         val pass = QrCode.parse(text)
@@ -130,13 +133,18 @@ class LoginActivity : AppCompatActivity() {
             showError(getString(R.string.login_scan_bad))
             return
         }
-        // The code names the server it came from; trust that over what was stored,
-        // and remember it, so the WebView and the share target talk to the same one.
-        if (pass.server != server) {
-            Prefs.setServerUrl(this, pass.server)
-            server = Prefs.serverUrl(this) ?: pass.server
+        if (pass.server == server) {
+            perform(server) { Auth.qr(server, pass.token) }
+            return
         }
-        perform { Auth.qr(server, pass.token) }
+        androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle(R.string.login_scan_other_title)
+            .setMessage(getString(R.string.login_scan_other_msg, pass.server, server))
+            .setNegativeButton(R.string.login_scan_other_no, null)
+            .setPositiveButton(R.string.login_scan_other_yes) { _, _ ->
+                perform(pass.server) { Auth.qr(pass.server, pass.token) }
+            }
+            .show()
     }
 
     private fun onSubmit() {
@@ -149,19 +157,24 @@ class LoginActivity : AppCompatActivity() {
                 showError(getString(R.string.login_need_fields))
                 return
             }
-            perform { Auth.login(server, e, p) }
+            perform(server) { Auth.login(server, e, p) }
         } else {
             val c = code.text.toString().trim()
             if (c.isEmpty()) {
                 showError(getString(R.string.login_need_code))
                 return
             }
-            perform { Auth.mfa(server, t, c, useBackup.isChecked) }
+            perform(mfaServer) { Auth.mfa(mfaServer, t, c, useBackup.isChecked) }
         }
     }
 
-    /** Run an Auth call off the main thread and apply the result back on it. */
-    private fun perform(call: () -> Auth.Result) {
+    /**
+     * Run an Auth call off the main thread and apply the result back on it.
+     * [target] is the server the call talks to. It becomes the app's server only
+     * once the sign-in there has succeeded: a refused or failed attempt at another
+     * server leaves the stored address, and the session with it, as they were.
+     */
+    private fun perform(target: String, call: () -> Auth.Result) {
         setBusy(true)
         Thread {
             val result = call()
@@ -169,11 +182,18 @@ class LoginActivity : AppCompatActivity() {
                 setBusy(false)
                 when (result) {
                     is Auth.Result.Success -> {
+                        if (target != server) {
+                            Prefs.setServerUrl(this, target)
+                            server = Prefs.serverUrl(this) ?: target
+                        }
                         Session.set(server, result.token)
                         setResult(RESULT_OK)
                         finish()
                     }
-                    is Auth.Result.Mfa -> enterMfa(result.ticket)
+                    is Auth.Result.Mfa -> {
+                        mfaServer = target
+                        enterMfa(result.ticket)
+                    }
                     is Auth.Result.Failed ->
                         showError(result.message.ifBlank { getString(R.string.login_failed) })
                 }

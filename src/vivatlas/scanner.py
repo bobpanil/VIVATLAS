@@ -11,6 +11,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from vivatlas import changes
+from vivatlas.links import safe_link
 from vivatlas.models import Repository, ScanRun, Source
 from vivatlas.providers.base import GitProvider, RepoRef
 
@@ -147,6 +148,9 @@ async def scan_source(
     return result
 
 
+# The host tells us where a repository lives and where it was mirrored from, and
+# anyone may connect a host of their own. Those two addresses end up as links on
+# the card, so only a plain web address is kept (links.py).
 def _new_row(source_id: int, repo: RepoRef, now: datetime) -> Repository:
     return Repository(
         source_id=source_id,
@@ -155,12 +159,12 @@ def _new_row(source_id: int, repo: RepoRef, now: datetime) -> Repository:
         name=repo.name,
         default_branch=repo.default_branch,
         description=repo.description,
-        html_url=repo.html_url,
+        html_url=safe_link(repo.html_url),
         clone_url=repo.clone_url,
         size_kb=repo.size_kb,
         is_archived=repo.is_archived,
         is_empty=repo.is_empty,
-        original_url=repo.original_url,
+        original_url=safe_link(repo.original_url),
         remote_created_at=repo.created_at,
         remote_updated_at=repo.updated_at,
         first_seen_at=now,
@@ -173,12 +177,12 @@ def _update_row(row: Repository, repo: RepoRef, now: datetime) -> None:
     row.name = repo.name
     row.default_branch = repo.default_branch
     row.description = repo.description
-    row.html_url = repo.html_url
+    row.html_url = safe_link(repo.html_url)
     row.clone_url = repo.clone_url
     row.size_kb = repo.size_kb
     row.is_archived = repo.is_archived
     row.is_empty = repo.is_empty
-    row.original_url = repo.original_url
+    row.original_url = safe_link(repo.original_url)
     row.remote_created_at = repo.created_at
     row.remote_updated_at = repo.updated_at
     row.last_seen_at = now

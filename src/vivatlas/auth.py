@@ -28,9 +28,9 @@ from itsdangerous import (
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
-from vivatlas import security
+from vivatlas import security, twofactor
 from vivatlas.config import settings
-from vivatlas.models import Invite, User, UserSession
+from vivatlas.models import Invite, OAuthToken, User, UserSession
 
 log = logging.getLogger(__name__)
 
@@ -109,17 +109,57 @@ def check_login(session: Session, email: str, password: str) -> LoginResult:
         # the brute-forcer that the email was guessed.
         return LoginResult(ok=False, error="auth.err.bad_credentials")
 
-    # Password correct — reset the failure counter.
-    user.failed_logins = 0
-    user.locked_until = None
-
     # Rehash the password if the argon2 settings have been tightened since.
     if security.password_needs_rehash(user.password_hash):
         user.password_hash = security.hash_password(password)
 
     if user.totp_enabled_at:
+        # Half-way in. The failure counter is NOT reset here: it is reset when the
+        # code is accepted (check_second_step). Otherwise whoever has the password
+        # could clear the counter by signing in again and guess codes without end.
         return LoginResult(ok=True, user=user, needs_totp=True)
+
+    # Password correct and nothing more is asked: reset the failure counter.
+    user.failed_logins = 0
+    user.locked_until = None
     return LoginResult(ok=True, user=user)
+
+
+@dataclass
+class SecondStep:
+    ok: bool
+    locked_minutes: int = 0  # >0: account locked, this many minutes left
+
+
+def check_second_step(session: Session, user: User, code: str, use_backup: bool) -> SecondStep:
+    """The code after the password: from the authenticator app, or a backup code.
+
+    A six-digit code is a million guesses, and without a limit a program gets
+    through them all. So a wrong code counts exactly like a wrong password, on the
+    same counter and with the same lock: MAX_FAILS misses close the account for
+    LOCK_MINUTES, for the password step and this one alike. While it is closed
+    even the right code is refused, so guessing through the lock gains nothing.
+    """
+    locked = _aware(user.locked_until)
+    if locked and locked > _now():
+        return SecondStep(ok=False, locked_minutes=int((locked - _now()).total_seconds() // 60) + 1)
+
+    good = (
+        twofactor.use_backup_code(session, user, code)
+        if use_backup
+        else twofactor.verify_totp(user, code)
+    )
+    if good:
+        user.failed_logins = 0
+        user.locked_until = None
+        return SecondStep(ok=True)
+
+    user.failed_logins += 1
+    if user.failed_logins >= MAX_FAILS:
+        user.locked_until = _now() + timedelta(minutes=LOCK_MINUTES)
+        user.failed_logins = 0
+        return SecondStep(ok=False, locked_minutes=LOCK_MINUTES)
+    return SecondStep(ok=False)
 
 
 def open_session(session: Session, user: User, request: Request, response: Response) -> str:
@@ -143,7 +183,7 @@ def open_session(session: Session, user: User, request: Request, response: Respo
         max_age=SESSION_DAYS * 24 * 3600,
         httponly=True,
         samesite="lax",
-        secure=request.url.scheme == "https",
+        secure=is_https(request),
         path="/",
     )
     return raw
@@ -201,13 +241,31 @@ def close_session(session: Session, request: Request, response: Response) -> Non
 
 
 def revoke_all(session: Session, user: User) -> int:
-    """Sign out on all devices. Returns how many sessions were closed."""
+    """Sign out everywhere: every browser and phone, and every assistant that was
+    connected to the account. Returns how many sessions were closed.
+
+    Called when the password changes. "Everywhere" has to mean it: an assistant's
+    token reads and writes as the person just like a browser session does, so one
+    left alive would let whoever was being kicked out stay in."""
     rows = session.scalars(
         select(UserSession).where(UserSession.user_id == user.id, UserSession.revoked_at.is_(None))
     ).all()
     for row in rows:
         row.revoked_at = _now()
+    revoke_assistants(session, user)
     return len(rows)
+
+
+def revoke_assistants(session: Session, user: User) -> int:
+    """Cut off every assistant connected to this account (the tokens issued over
+    OAuth at /mcp/consent). Returns how many tokens were revoked. Service keys are
+    not touched: they are made and revoked by hand in Admin, Keys, and stop working
+    by themselves while their maker is disabled."""
+    return session.execute(
+        update(OAuthToken)
+        .where(OAuthToken.user_id == user.id, OAuthToken.revoked_at.is_(None))
+        .values(revoked_at=_now())
+    ).rowcount
 
 
 # --- ticket between the password and the second step --------------------
@@ -371,6 +429,22 @@ def consume_invite(session: Session, inv: Invite, user: User) -> bool:
         .values(used_at=_now(), used_by=user.id)
     )
     return res.rowcount == 1
+
+
+def is_https(request: Request) -> bool:
+    """Did the visitor reach us over https? Used for one thing: marking cookies
+    Secure, so they are never sent over plain http.
+
+    Behind a proxy that ends TLS the request arrives as http. TRUSTED_PROXIES makes
+    the scheme truthful, but it is optional and easy to miss, and without it every
+    cookie used to go out unmarked on an https site. So the proxy's own word
+    (X-Forwarded-Proto) is taken here even when the proxy is not named as trusted.
+    That is safe for this purpose only: a visitor who lies in that header gets a
+    cookie their own browser will not send over http, and nothing else."""
+    if request.url.scheme == "https":
+        return True
+    said = request.headers.get("x-forwarded-proto", "")
+    return said.split(",")[0].strip().lower() == "https"
 
 
 def client_ip(request: Request) -> str:

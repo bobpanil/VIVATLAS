@@ -26,6 +26,7 @@ from pathlib import Path
 
 import httpx
 
+from vivatlas import netguard
 from vivatlas.ai.base import TextModel
 
 log = logging.getLogger(__name__)
@@ -216,16 +217,24 @@ async def fetch_page_meta(url: str, timeout: float = 30.0) -> dict[str, str]:
     if not url.lower().startswith(("http://", "https://")):
         return {}
     try:
-        async with httpx.AsyncClient(follow_redirects=True, timeout=timeout) as client:
+        # netguard: the link came from outside, so it is never followed into the LAN.
+        async with netguard.client(follow_redirects=True, timeout=timeout) as client:
             for ua in (_UA_MOBILE, _UA):
                 try:
-                    response = await client.get(url, headers={"User-Agent": ua})
+                    response, body = await netguard.read_capped(
+                        client,
+                        url,
+                        netguard.PAGE_MAX_BYTES,
+                        truncate=True,
+                        headers={"User-Agent": ua},
+                    )
                 except Exception as exc:  # noqa: BLE001 — a dead link isn't our failure
                     log.debug("page metadata: %s didn't open: %s", url, exc)
                     continue
-                if response.status_code != 200 or len(response.text) < 500:
+                html = netguard.text_of(response, body)
+                if response.status_code != 200 or len(html) < 500:
                     continue
-                og = parse_og(response.text)
+                og = parse_og(html)
                 if og.get("title") or og.get("description"):
                     # Where we actually ended up: a share link redirects to the real post.
                     og.setdefault("url", str(response.url))
@@ -289,7 +298,7 @@ class Finder:
         if github_token:
             gh["Authorization"] = f"Bearer {github_token}"
         self._gh = httpx.AsyncClient(base_url="https://api.github.com", headers=gh, timeout=timeout)
-        self._web = httpx.AsyncClient(timeout=timeout, follow_redirects=True)
+        self._web = netguard.client(timeout=timeout, follow_redirects=True)
 
     async def find(self, source: str, model: TextModel | None = None) -> FindResult:
         kind = classify(source)
@@ -321,9 +330,16 @@ class Finder:
         html = ""
         for ua in (_UA_MOBILE, _UA):
             try:
-                r = await self._web.get(url, headers={"User-Agent": ua})
-                if r.status_code == 200 and len(r.text) > 500:
-                    html = r.text
+                r, body = await netguard.read_capped(
+                    self._web,
+                    url,
+                    netguard.PAGE_MAX_BYTES,
+                    truncate=True,
+                    headers={"User-Agent": ua},
+                )
+                text = netguard.text_of(r, body)
+                if r.status_code == 200 and len(text) > 500:
+                    html = text
                     break
             except Exception as exc:
                 result.notes.append(f"page didn't open ({ua.split('(')[0].strip()}): {exc}")

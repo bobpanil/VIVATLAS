@@ -23,6 +23,8 @@ CATALOG: dict[str, dict[str, str]] = {
     "mcp.consent.title": {"en": "Connect an app", "ru": "Подключение приложения", "he": "חיבור אפליקציה"},
     "mcp.consent.lede": {"en": "{client} wants to connect to your VIVATLAS and act on your behalf.", "ru": "{client} хочет подключиться к вашему VIVATLAS и действовать от вашего имени.", "he": "{client} רוצה להתחבר ל-VIVATLAS שלך ולפעול בשמך."},
     "mcp.consent.scope": {"en": "It will be able to search and read your cards (private and shared) and to add, edit and file cards.", "ru": "Сможет искать и читать ваши карточки (личные и общие), а также добавлять, редактировать и раскладывать их по папкам.", "he": "הוא יוכל לחפש ולקרוא את הכרטיסים שלך (פרטיים ומשותפים) ולהוסיף, לערוך ולתייק כרטיסים."},
+    "mcp.consent.goes_to": {"en": "If you allow, access is handed to:", "ru": "Если разрешить, доступ получит:", "he": "אם תאשרו, הגישה תימסר אל:"},
+    "mcp.consent.check": {"en": "The name above is what the app calls itself. Allow only if you started this connection yourself and the address is the one you expect.", "ru": "Название выше приложение указало само. Разрешайте, только если вы сами начали это подключение и адрес тот, которого вы ждёте.", "he": "השם שלמעלה הוא מה שהאפליקציה קוראת לעצמה. אשרו רק אם התחלתם את החיבור הזה בעצמכם והכתובת היא זו שציפיתם לה."},
     "mcp.consent.account": {"en": "Signed in as {account}", "ru": "Вы вошли как {account}", "he": "מחובר בתור {account}"},
     "mcp.consent.allow": {"en": "Allow", "ru": "Разрешить", "he": "אישור"},
     "mcp.consent.deny": {"en": "Deny", "ru": "Отклонить", "he": "דחייה"},
@@ -381,6 +383,21 @@ CATALOG: dict[str, dict[str, str]] = {
         "ru": "это раздел владельца",
         "he": "מדור זה שמור לבעלים.",
     },
+    "err.owner_account": {
+        "en": "Only an owner can reset, disable or delete an owner's account.",
+        "ru": "сбросить пароль, выключить или удалить владельца может только владелец",
+        "he": "רק בעלים יכול לאפס, להשבית או למחוק חשבון של בעלים.",
+    },
+    "admin.config.token_dropped": {
+        "en": "The address now points to a different server, so the saved token for the old one was removed. If the new server needs a token, enter it.",
+        "ru": "Адрес теперь ведёт на другой сервер, поэтому сохранённый токен от прежнего удалён. Если новому серверу нужен токен, введите его.",
+        "he": "הכתובת מפנה כעת לשרת אחר, ולכן האסימון השמור של השרת הקודם הוסר. אם השרת החדש דורש אסימון, הזינו אותו.",
+    },
+    "admin.smtp.password_dropped": {
+        "en": "The mail server changed, so the saved password for the old one was removed. Enter the password for the new server.",
+        "ru": "Почтовый сервер изменился, поэтому сохранённый пароль от прежнего удалён. Введите пароль для нового сервера.",
+        "he": "שרת הדוא\"ל השתנה, ולכן הסיסמה השמורה של השרת הקודם הוסרה. הזינו את הסיסמה של השרת החדש.",
+    },
     "err.categories_owner_only": {
         "en": "Categories are managed by the owner.",
         "ru": "категориями управляет владелец",
@@ -507,6 +524,11 @@ CATALOG: dict[str, dict[str, str]] = {
         "en": "Still reading. The card turns up in the catalogue when it's done.",
         "ru": "Ещё читаю. Карточка появится в каталоге, когда всё будет готово.",
         "he": "עדיין קורא. הכרטיס יופיע בקטלוג כשזה יסתיים.",
+    },
+    "add.err.bad_link": {
+        "en": "That is not a web link. A link starts with http:// or https://.",
+        "ru": "Это не ссылка на страницу. Ссылка начинается с http:// или https://.",
+        "he": "זה לא קישור לדף אינטרנט. קישור מתחיל ב-http:// או https://.",
     },
     "add.err.busy": {
         "en": "The library is busy right now, so the link was not saved. Try again in a minute.",

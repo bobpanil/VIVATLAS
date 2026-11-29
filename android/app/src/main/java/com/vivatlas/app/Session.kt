@@ -30,12 +30,15 @@ object Session {
      * Store the token the native login obtained so the WebView is authenticated.
      * Secure only over https (matching the server, which marks the cookie Secure
      * there); on a plain-http LAN dev server it must be sent without it.
+     * HttpOnly, as the server sets it: no script on a page can read the token.
+     * (CookieManager is not a page, so [token] still reads it for the share target.)
+     * SameSite=Lax, as the server sets it: another site cannot post with it.
      */
     fun set(server: String, token: String) {
         val secure = if (server.startsWith("https://", ignoreCase = true)) "; Secure" else ""
         val cm = CookieManager.getInstance()
         cm.setAcceptCookie(true)
-        cm.setCookie(server, "$COOKIE=$token; Path=/$secure")
+        cm.setCookie(server, "$COOKIE=$token; Path=/; HttpOnly; SameSite=Lax$secure")
         cm.flush()
     }
 
@@ -44,7 +47,7 @@ object Session {
     fun clear(server: String) {
         val secure = if (server.startsWith("https://", ignoreCase = true)) "; Secure" else ""
         val cm = CookieManager.getInstance()
-        cm.setCookie(server, "$COOKIE=; Path=/; Max-Age=0$secure")
+        cm.setCookie(server, "$COOKIE=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax$secure")
         cm.flush()
     }
 }

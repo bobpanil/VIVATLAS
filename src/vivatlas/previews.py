@@ -23,7 +23,7 @@ import re
 from pathlib import Path
 from urllib.parse import urljoin, urlparse
 
-import httpx
+from vivatlas import netguard
 
 log = logging.getLogger(__name__)
 
@@ -32,6 +32,7 @@ log = logging.getLogger(__name__)
 CARD_W, CARD_H = 640, 400
 
 MAX_BYTES = 8 * 1024 * 1024  # a card picture that weighs more is a mistake, not art
+README_MAX_BYTES = 2 * 1024 * 1024  # a README is text; more than this is not one
 
 # Under this it is furniture, not a face. Shields are ~100×20, so this one test
 # catches the badges that slip past every name-based rule below — including the
@@ -276,11 +277,12 @@ async def fetch_readme(base: str, timeout: float = 15.0) -> str:
     if not base:
         return ""
     try:
-        async with httpx.AsyncClient(follow_redirects=True, timeout=timeout) as client:
+        async with netguard.client(follow_redirects=True, timeout=timeout) as client:
             for name in _README_NAMES:
-                r = await client.get(f"{base}/{name}")
-                if r.status_code == 200 and r.text:
-                    return r.text
+                r, body = await netguard.read_capped(client, f"{base}/{name}", README_MAX_BYTES)
+                text = netguard.text_of(r, body)
+                if r.status_code == 200 and text:
+                    return text
     except Exception as exc:  # noqa: BLE001 — no README is not a failure
         log.debug("preview: no readme at %s (%s)", base, exc)
     return ""
@@ -290,15 +292,19 @@ async def fetch(url: str, timeout: float = 20.0) -> bytes | None:
     """Download a candidate. None for anything that isn't a fetchable image —
     a preview is a nicety and never a reason for a scan to fail."""
     try:
-        async with httpx.AsyncClient(follow_redirects=True, timeout=timeout) as client:
-            r = await client.get(url, headers={"User-Agent": "VIVATLAS/1.0 (+preview)"})
-            if r.status_code != 200:
+        # The address is whatever a README or a page named. netguard keeps it out
+        # of the LAN, and the body is read only up to the size a picture may have:
+        # a link to something huge used to be downloaded whole before being refused.
+        async with netguard.client(follow_redirects=True, timeout=timeout) as client:
+            r, data = await netguard.read_capped(
+                client, url, MAX_BYTES, headers={"User-Agent": "VIVATLAS/1.0 (+preview)"}
+            )
+            if r.status_code != 200 or not data:
                 return None
             ctype = r.headers.get("content-type", "").lower()
             if ctype and not ctype.startswith("image/"):
                 return None
-            data = r.content
-            return data if 0 < len(data) <= MAX_BYTES else None
+            return data
     except Exception as exc:  # noqa: BLE001 — a dead link isn't our failure
         log.debug("preview: %s didn't fetch: %s", url, exc)
         return None
@@ -554,18 +560,26 @@ async def refresh_artifact(
     # Nothing image-shaped in what we were given? Then it is not a README — see
     # fetch_readme. Worth one request to find the picture the project actually put
     # at the top of its own page.
-    if base and not image_candidates(text):
-        text = await fetch_readme(base) or text
+    # A scanned repository's files and pictures are at its own Git host, which on
+    # a self-hosted install is often a LAN address. That one host (the address the
+    # source was connected with, not whatever the host later claimed) may be
+    # fetched from; nothing else private may (netguard.py).
+    home = ""
+    if scanned and repo.source is not None:
+        home = netguard.host_of(repo.source.base_url or "")
+    with netguard.allowing(home):
+        if base and not image_candidates(text):
+            text = await fetch_readme(base) or text
 
-    webp, src = await build(
-        text,
-        paths,
-        base,
-        og_image=og,
-        model=model,
-        name=artifact.name or "",
-        about=artifact.summary_short or "",
-    )
+        webp, src = await build(
+            text,
+            paths,
+            base,
+            og_image=og,
+            model=model,
+            name=artifact.name or "",
+            about=artifact.summary_short or "",
+        )
     if not webp:
         webp, src = await generated_picture(model, artifact)
     if not webp:

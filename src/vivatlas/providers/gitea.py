@@ -3,8 +3,7 @@
 import logging
 from urllib.parse import urlsplit
 
-import httpx
-
+from vivatlas import netguard
 from vivatlas.providers.base import RepoRef
 
 log = logging.getLogger(__name__)
@@ -30,7 +29,11 @@ class GiteaProvider:
         headers = {"User-Agent": _USER_AGENT, "Accept": "application/json"}
         if token:
             headers["Authorization"] = f"token {token}"
-        self._client = httpx.AsyncClient(
+        # The host itself may live on the LAN (that is what a home Gitea is), so it
+        # is allowed by name. Nothing else private is: a host that answers with a
+        # redirect to some other internal address is not followed there.
+        self._client = netguard.client(
+            allow_hosts=[parts.hostname or ""],
             base_url=f"{self.api_root}/api/v1",
             headers=headers,
             timeout=timeout,

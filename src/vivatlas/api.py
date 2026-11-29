@@ -10,7 +10,7 @@ from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import func, select, update
 
-from vivatlas import auth, demo, i18n, security
+from vivatlas import auth, demo, i18n, security, webguard
 from vivatlas import filters as flt
 from vivatlas.admin_web import router as admin_router
 from vivatlas.ai import search_embedding_model
@@ -330,6 +330,17 @@ async def require_login(request: Request, call_next):
     return RedirectResponse(f"/login{nxt}", status_code=303)
 
 
+@app.middleware("http")
+async def guard(request: Request, call_next):
+    """Outermost (added last): refuses what is not let in at all, and puts the
+    security headers on every answer, the sign-in redirects included. See webguard."""
+    response = webguard.refusal(request)
+    if response is None:
+        response = await call_next(request)
+    webguard.add_headers(request, response)
+    return response
+
+
 class _RevalidatingStatic(StaticFiles):
     """Static files with mandatory revalidation. Without Cache-Control the browser
     caches app.css/js "by heuristic" and after edits shows the old layout (the user
@@ -543,15 +554,23 @@ def artifact_tags(request: Request, artifact_id: int) -> dict:
         }
 
 
+def _editable_or_403(session, request: Request, artifact_id: int) -> Artifact:
+    """The card, if this user may change it: their own, or (as an admin) a shared
+    one. The same rule as editing the card itself. Seeing a shared card is not
+    owning it, so a card that is visible but not theirs answers 403; one they
+    cannot even see answers 404, as everywhere."""
+    user_id = getattr(request.state, "user_id", None)
+    a = _visible_or_404(session, artifact_id, user_id, getattr(request.state, "lang", "en"))
+    mine = a.owner_user_id is not None and a.owner_user_id == user_id
+    if not (mine or (getattr(request.state, "is_admin", False) and a.shared)):
+        raise HTTPException(403, "Only the card's owner or an admin can change its tags")
+    return a
+
+
 @app.post("/api/artifacts/{artifact_id}/tags/{slug}")
 def add_tag_endpoint(request: Request, artifact_id: int, slug: str) -> dict:
     with session_scope() as session:
-        _visible_or_404(
-            session,
-            artifact_id,
-            getattr(request.state, "user_id", None),
-            getattr(request.state, "lang", "en"),
-        )
+        _editable_or_403(session, request, artifact_id)
         tag = add_manual_tag(session, artifact_id, slug)
         return {"ok": True, "slug": tag.slug, "source": "manual"}
 
@@ -560,22 +579,21 @@ def add_tag_endpoint(request: Request, artifact_id: int, slug: str) -> dict:
 def remove_tag_endpoint(request: Request, artifact_id: int, slug: str, reason: str = "") -> dict:
     """Removes the tag and prevents its return on the next scan."""
     with session_scope() as session:
-        _visible_or_404(
-            session,
-            artifact_id,
-            getattr(request.state, "user_id", None),
-            getattr(request.state, "lang", "en"),
-        )
+        _editable_or_403(session, request, artifact_id)
         remove_tag(session, artifact_id, slug, reason=reason)
         return {"ok": True, "slug": slug, "suppressed": True}
 
 
 @app.get("/api/tags")
-def list_tags() -> dict:
+def list_tags(request: Request) -> dict:
+    """Tags and how many cards carry each, counted over the cards this user may
+    see. A tag that only sits on someone else's private card is not listed."""
     with session_scope() as session:
+        vis = flt.visible_ids(getattr(request.state, "user_id", None))
         rows = session.execute(
             select(Tag.slug, Tag.category, func.count(ArtifactTag.id))
             .join(ArtifactTag, ArtifactTag.tag_id == Tag.id)
+            .where(ArtifactTag.artifact_id.in_(vis))
             .group_by(Tag.id)
             .order_by(func.count(ArtifactTag.id).desc())
         ).all()
@@ -586,15 +604,19 @@ def list_tags() -> dict:
 
 
 @app.get("/api/stats")
-def stats() -> dict:
+def stats(request: Request) -> dict:
     with session_scope() as session:
+        vis = flt.visible_ids(getattr(request.state, "user_id", None))
         by_type = session.execute(
             select(Artifact.artifact_type, func.count())
+            .where(Artifact.id.in_(vis))
             .group_by(Artifact.artifact_type)
             .order_by(func.count().desc())
         ).all()
         failed = session.scalar(
-            select(func.count()).select_from(Artifact).where(Artifact.summary_error.is_not(None))
+            select(func.count())
+            .select_from(Artifact)
+            .where(Artifact.id.in_(vis), Artifact.summary_error.is_not(None))
         )
         return {
             "by_type": {t: c for t, c in by_type},
@@ -602,12 +624,33 @@ def stats() -> dict:
         }
 
 
+def _repos_visible_to(request: Request):
+    """Which repositories this user may hear about. A repository's name and
+    description are a card's title and text under another name (a saved link or a
+    note is stored as one), so the rule is the cards' rule: one that holds a card
+    they can see, or one from a source they connected themselves. An admin also
+    sees the install's own source in full, cards or not."""
+    user_id = getattr(request.state, "user_id", None)
+    seen = Repository.id.in_(
+        select(Artifact.repository_id).where(Artifact.id.in_(flt.visible_ids(user_id)))
+    )
+    if user_id is None:
+        return seen
+    own = Repository.source_id.in_(select(Source.id).where(Source.owner_user_id == user_id))
+    if getattr(request.state, "is_admin", False):
+        common = Repository.source_id.in_(
+            select(Source.id).where(Source.owner_user_id.is_(None), Source.kind != "draft")
+        )
+        return seen | own | common
+    return seen | own
+
+
 @app.get("/api/repositories")
-def list_repositories() -> dict:
+def list_repositories(request: Request) -> dict:
     with session_scope() as session:
         rows = session.scalars(
             select(Repository)
-            .where(Repository.gone_at.is_(None))
+            .where(Repository.gone_at.is_(None), _repos_visible_to(request))
             .order_by(Repository.owner, Repository.name)
         ).all()
         return {
@@ -629,9 +672,21 @@ def list_repositories() -> dict:
 
 
 @app.get("/api/scan-runs")
-def list_scan_runs() -> dict:
+def list_scan_runs(request: Request) -> dict:
+    """Recent scans: of the sources this user connected, and for an admin of the
+    install's own source too. Another person's scans (how many repositories they
+    have, what their Git host answered) are theirs."""
+    user_id = getattr(request.state, "user_id", None)
+    mine = Source.owner_user_id == user_id
+    if getattr(request.state, "is_admin", False):
+        mine = mine | Source.owner_user_id.is_(None)
     with session_scope() as session:
-        rows = session.scalars(select(ScanRun).order_by(ScanRun.started_at.desc()).limit(20)).all()
+        rows = session.scalars(
+            select(ScanRun)
+            .where(ScanRun.source_id.in_(select(Source.id).where(mine)))
+            .order_by(ScanRun.started_at.desc())
+            .limit(20)
+        ).all()
         return {
             "items": [
                 {

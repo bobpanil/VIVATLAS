@@ -12,7 +12,7 @@ only the path, which would drop it.
 
 from pathlib import Path
 from typing import Annotated
-from urllib.parse import quote
+from urllib.parse import quote, urlsplit
 
 from fastapi import APIRouter, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
@@ -121,7 +121,7 @@ def consent(request: Request, req: str = ""):
     pending = mcp_oauth.pending_authorization(req)
     if pending is None:
         return templates.TemplateResponse(request, "mcp_consent.html", {"state": "expired"})
-    client_id, _params = pending
+    client_id, params = pending
     return templates.TemplateResponse(
         request,
         "mcp_consent.html",
@@ -129,9 +129,29 @@ def consent(request: Request, req: str = ""):
             "state": "ask",
             "req": req,
             "client_name": mcp_oauth.client_label(client_id),
+            "goes_to": _destination(str(params.redirect_uri)),
             "account": me[1],
         },
     )
+
+
+def _destination(redirect_uri: str) -> str:
+    """Where the access really goes, for the consent page. The name an app shows is
+    whatever it wrote when it registered ("Claude" costs nothing to type); the
+    address the sign-in is handed to cannot be made up the same way."""
+    try:
+        parts = urlsplit(redirect_uri)
+    except ValueError:
+        return redirect_uri[:200]
+    host = (parts.hostname or "").lower()
+    if parts.scheme.lower() not in ("http", "https") or not host:
+        # An app's own scheme (cursor://...) opens a program, not a website, so
+        # what looks like a host there means nothing ("app://claude.ai/" is not
+        # claude.ai). Show the address whole, scheme first.
+        return redirect_uri.split("?", 1)[0].split("#", 1)[0][:200]
+    if host in ("localhost", "127.0.0.1", "::1"):
+        return f"{host} (a program on this computer)"
+    return host
 
 
 @router.post("/mcp/consent", response_class=HTMLResponse)

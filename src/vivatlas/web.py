@@ -22,8 +22,8 @@ from sqlalchemy import case, func, or_, select, text
 from sqlalchemy import delete as sa_delete
 from sqlalchemy import update as sa_update
 
+from vivatlas import auth, cardtext, caticons, catnames, demo, i18n, security
 from vivatlas import card_links as cl
-from vivatlas import cardtext, caticons, catnames, demo, i18n, security
 from vivatlas import categories as catperm
 from vivatlas import changes as ch
 from vivatlas import comments as cm
@@ -45,6 +45,7 @@ from vivatlas.embeddings import (
 )
 from vivatlas.finder import MAX_MEDIA_BYTES, Finder, fetch_page_meta, looks_like_link
 from vivatlas.indexer import _to_ref, index_repository
+from vivatlas.links import local_path, safe_link
 from vivatlas.models import (
     Artifact,
     ArtifactCategory,
@@ -101,6 +102,8 @@ def _combine(params: dict, **extra) -> dict:
 
 
 templates.env.filters["combine"] = _combine
+# Only an ordinary web address is ever rendered as a link (links.py).
+templates.env.filters["weblink"] = safe_link
 
 
 def author_of(session, artifact: Artifact) -> str:
@@ -195,9 +198,9 @@ def _fav_ids(session, user_id: int | None) -> set[int]:
 def set_language(request: Request, code: str, next: str = "/") -> RedirectResponse:
     """Switch the interface language: set a cookie and return to where we came from.
     Open without sign-in — the language is changed on the sign-in page too."""
-    dest = next if next.startswith("/") and not next.startswith("//") else "/"
+    dest = local_path(next)
     resp = RedirectResponse(dest, status_code=303)
-    i18n.set_lang_cookie(resp, code, secure=request.url.scheme == "https")
+    i18n.set_lang_cookie(resp, code, secure=auth.is_https(request))
     return resp
 
 
@@ -525,7 +528,7 @@ def _card(
         # We copy the link to the SOURCE (where it was taken from), not to the store in Gitea.
         # The source is what we show and what people share. No source — let it be
         # the store, better than nothing.
-        "source_url": a.repository.original_url or a.repository.html_url,
+        "source_url": safe_link(a.repository.original_url) or safe_link(a.repository.html_url),
         "favorite": a.id in fav_ids,
         "zone": _zone(a),
         # Owner and "shared" — so the template decides whether to show the "make shared"
@@ -1653,7 +1656,7 @@ async def reprocess_link_card(artifact_id: int) -> bool:
         name = art.name
         doc = art.doc_text or ""
         comments_raw = art.comments_json or ""
-        source_url = (art.repository.original_url or "") if art.repository else ""
+        source_url = safe_link(art.repository.original_url) if art.repository else ""
 
     # A card that was captured as a bare link holds nothing to describe but the link,
     # and describing that only ever yields "a link to a Facebook post". Open the page
@@ -2076,8 +2079,23 @@ async def add_find(
     if has_file:
         # We keep the extension: by it the finder tells a picture from a video.
         suffix = Path(file.filename).suffix or ".bin"
-        data = await file.read()
-        if len(data) > MAX_MEDIA_BYTES:
+        # Copied piece by piece, never read whole: the size is checked against what
+        # the upload says it is, and again against what actually arrives.
+        too_big = (file.size or 0) > MAX_MEDIA_BYTES
+        if not too_big:
+            fd, name = tempfile.mkstemp(suffix=suffix)
+            tmp = Path(name)
+            written = 0
+            with os.fdopen(fd, "wb") as fh:
+                while chunk := await file.read(1024 * 1024):
+                    written += len(chunk)
+                    if written > MAX_MEDIA_BYTES:
+                        too_big = True
+                        break
+                    fh.write(chunk)
+        if too_big:
+            if tmp is not None:
+                tmp.unlink(missing_ok=True)
             return _add_page(
                 request,
                 "start",
@@ -2085,10 +2103,6 @@ async def add_find(
                 source=src,
                 zone=zone,
             )
-        fd, name = tempfile.mkstemp(suffix=suffix)
-        with os.fdopen(fd, "wb") as fh:
-            fh.write(data)
-        tmp = Path(name)
         lookup = str(tmp)
     else:
         # Typed words are only words: the finder would open a path to a file on the
@@ -2140,7 +2154,18 @@ async def add_link(
     Nothing is written to Git. VIVATLAS reads repositories and never creates or
     changes one; copying a repository somewhere is a different job for a different
     tool."""
-    return await _queue_save(request, url.strip(), name.strip(), summary.strip(), _add_zone(zone))
+    # The address comes from a form field, not from our own finder: anything but a
+    # web address (`javascript:` above all) is refused, never saved as a link.
+    link = safe_link(url)
+    if not link:
+        return _add_page(
+            request,
+            "start",
+            error=i18n.msg(request, "add.err.bad_link"),
+            source="",
+            zone=_add_zone(zone),
+        )
+    return await _queue_save(request, link, name.strip(), summary.strip(), _add_zone(zone))
 
 
 @router.post("/add/note")
@@ -2205,25 +2230,49 @@ def _link_card(session, user_id, source_url: str, name: str, summary: str, heard
     straight into the catalogue now). Private to the person who saved it."""
     src = get_or_create_source(session, "draft", "", "Drafts")
     key = source_url or name or heard or "draft"
-    ext = "draft-" + hashlib.md5(key.encode("utf-8")).hexdigest()[:16]  # noqa: S324
-
-    repo = session.scalar(
-        select(Repository).where(Repository.source_id == src.id, Repository.external_id == ext)
-    )
+    digest = hashlib.md5(key.encode("utf-8")).hexdigest()[:16]  # noqa: S324
+    # The card belongs to whoever saved it, so the person is part of its key. It
+    # used to be the link alone: a second person saving the same link was handed the
+    # first person's card, text and comments included. Cards made before that keep
+    # their old key and are found only by their own owner.
+    own_ext = f"draft-u{user_id}-{digest}" if user_id is not None else f"draft-{digest}"
+    repo = None
+    art = None
+    for ext in dict.fromkeys((own_ext, f"draft-{digest}")):
+        found = session.scalar(
+            select(Repository).where(Repository.source_id == src.id, Repository.external_id == ext)
+        )
+        if found is None:
+            continue
+        theirs = session.scalar(select(Artifact).where(Artifact.repository_id == found.id))
+        if theirs is None and ext != own_ext:
+            continue  # an old leftover without a card: not ours to pick up
+        if theirs is not None and theirs.owner_user_id != user_id:
+            continue  # someone else's card for the same link stays theirs
+        repo, art = found, theirs
+        break
     if repo is None:
+        taken = session.scalar(
+            select(Repository.id).where(
+                Repository.source_id == src.id, Repository.external_id == own_ext
+            )
+        )
+        if taken is not None:
+            # Our key is held by a card that is no longer ours (handed to someone
+            # else since): leave it be and start a fresh one.
+            own_ext = f"{own_ext}-{security.new_token()[:8]}"
         repo = Repository(
             source_id=src.id,
-            external_id=ext,
+            external_id=own_ext,
             owner=_host_label(source_url) or "draft",
             name=(name or "draft")[:256],
             default_branch="",
             html_url="",
-            original_url=source_url or "",
+            original_url=safe_link(source_url),
         )
         session.add(repo)
         session.flush()
 
-    art = session.scalar(select(Artifact).where(Artifact.repository_id == repo.id))
     if art is None:
         art = Artifact(
             repository_id=repo.id,
@@ -2572,6 +2621,8 @@ async def _process_web_capture(
 
     note = text_kind == "note"
     text = text or ""
+    # Only a web address is opened, named after or kept as the card's link.
+    url = safe_link(url)
     # Nothing but the link in hand (a phone share): open the page and read its caption,
     # or the card ends up described as "a link to a Facebook post": accurate and no use.
     # Text an assistant sent WITH a link (a transcript, say) doesn't replace the page's

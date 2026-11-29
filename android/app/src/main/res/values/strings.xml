@@ -47,6 +47,10 @@
     <string name="login_scan_tip">On a computer already signed in: Settings → Sign in on your phone</string>
     <string name="login_scan_prompt">Point the camera at the code on your computer</string>
     <string name="login_scan_bad">That isn\'t a VIVATLAS sign-in code.</string>
+    <string name="login_scan_other_title">Sign in to a different server?</string>
+    <string name="login_scan_other_msg">This code is for\n%1$s\n\nThe app is set to\n%2$s\n\nContinue only if you opened that code yourself, on your own VIVATLAS. The app will switch to that server, and everything you save will go there.</string>
+    <string name="login_scan_other_yes">Switch and sign in</string>
+    <string name="login_scan_other_no">Cancel</string>
     <string name="login_scan_no_camera">VIVATLAS needs the camera to read the code. Allow it in Settings, or sign in with your password.</string>
 
     <!-- Offline / error frame. -->

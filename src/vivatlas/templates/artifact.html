@@ -172,10 +172,12 @@
 <div class="art-side">
 {# The captured link — for pages/drafts that have no upstream section of their own.
    Without this the source is only reachable through the "Copy source" button. #}
-{% if a.repository.original_url and not upstream %}
+{# |weblink: only an http(s) address is ever a link (links.py). #}
+{% set link_url = a.repository.original_url|weblink %}
+{% if link_url and not upstream %}
 <section class="art-sec">
     <h3>{{ t('artifact.link') }}</h3>
-    <p class="art-link"><a href="{{ a.repository.original_url }}" target="_blank" rel="noopener">{{ a.repository.original_url }}</a></p>
+    <p class="art-link"><a href="{{ link_url }}" target="_blank" rel="noopener noreferrer">{{ link_url }}</a></p>
 </section>
 {% endif %}
 {% if a.detect_reasons %}
@@ -279,7 +281,7 @@
     <p class="up-status" data-st="{{ upstream.status }}">{{ status_name(upstream.status) }}</p>
     {% endif %}
     <dl class="facts">
-        <dt>{{ t('artifact.from_where') }}</dt><dd><a href="{{ upstream.upstream_url }}">{{ upstream.upstream_repo }}</a></dd>
+        <dt>{{ t('artifact.from_where') }}</dt><dd>{% if upstream.upstream_url|weblink %}<a href="{{ upstream.upstream_url|weblink }}" rel="noopener noreferrer">{{ upstream.upstream_repo }}</a>{% else %}{{ upstream.upstream_repo }}{% endif %}</dd>
         {% if upstream.upstream_path %}<dt>{{ t('artifact.file') }}</dt><dd>{{ upstream.upstream_path }}</dd>{% endif %}
         <dt>{{ t('artifact.how_found') }}</dt><dd>{{ upstream.discovered_by }}</dd>
         {% if upstream.baseline_at %}<dt>{{ t('artifact.baseline') }}</dt><dd>{{ upstream.baseline_at.strftime("%d.%m.%Y") }}</dd>{% endif %}
@@ -305,7 +307,7 @@
         {% if a.anchor_path %}<dt>{{ t('artifact.anchor') }}</dt><dd>{{ a.anchor_path }}</dd>{% endif %}
         {% if a.source_commit %}<dt>{{ t('artifact.commit') }}</dt><dd>{{ a.source_commit[:8] }}</dd>{% endif %}
         {% if a.summary_model %}<dt>{{ t('artifact.described_by') }}</dt><dd>{{ a.summary_model }}</dd>{% endif %}
-        {% if a.repository.html_url %}<dt>{{ t('artifact.source_code') }}</dt><dd><a href="{{ a.repository.html_url }}">{{ t('artifact.open_gitea') }}</a></dd>{% endif %}
+        {% if a.repository.html_url|weblink %}<dt>{{ t('artifact.source_code') }}</dt><dd><a href="{{ a.repository.html_url|weblink }}">{{ t('artifact.open_gitea') }}</a></dd>{% endif %}
     </dl>
 </section>
 {% endif %}
@@ -317,7 +319,7 @@
 {% block modal_foot %}
 {# GitHub — the original (where we got it from), Gitea — our own copy. They open in a
    new tab. Drafts don't have a Gitea copy yet — then only GitHub. #}
-{% set gh = upstream.upstream_url if upstream else a.repository.original_url %}
+{% set gh = (upstream.upstream_url if upstream else a.repository.original_url)|weblink %}
 {% set mine = a.owner_user_id and a.owner_user_id == request.state.user_id %}
 {% set can_delete = mine or (request.state.is_owner and a.shared) %}
 {% set can_edit = mine or (request.state.is_admin and a.shared) %}
@@ -344,7 +346,7 @@
     {% if can_edit %}
     <button type="button" class="btn-secondary art-edit-open" title="{{ t('artifact.edit') }}">{{ mf_edit }}<span class="mf-txt">{{ t('artifact.edit') }}</span></button>
     {% endif %}
-    {% set has_repo_copy = a.repository.html_url and not is_link_card %}
+    {% set has_repo_copy = (a.repository.html_url|weblink) and not is_link_card %}
     {# Individual copy buttons: desktop always; on a phone only when there's just
        one source (with two, they collapse into the pick-menu below). #}
     {% if gh %}

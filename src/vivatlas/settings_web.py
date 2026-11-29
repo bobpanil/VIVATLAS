@@ -20,7 +20,7 @@ from fastapi.templating import Jinja2Templates
 from markupsafe import Markup
 from sqlalchemy import func, select
 
-from vivatlas import auth, avatars, caticons, catnames, i18n, runtime_settings, security
+from vivatlas import auth, avatars, caticons, catnames, i18n, links, runtime_settings, security
 from vivatlas import qrlogin, twofactor, usericons
 from vivatlas import categories as catperm
 from vivatlas import filters as flt
@@ -548,7 +548,7 @@ def _safe_next(nxt: str) -> str:
     """Where to return after acting on a folder. Shared folders are managed from
     the admin panel (next=/admin), personal ones — from settings (the default).
     Internal addresses only, so a form can't steer you off to another site."""
-    return nxt if nxt.startswith("/") and not nxt.startswith("//") else "/settings"
+    return links.local_path(nxt, "/settings")
 
 
 def _authorize_category(session, request: Request, cat: Category | None):

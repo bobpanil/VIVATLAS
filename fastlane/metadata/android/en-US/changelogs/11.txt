@@ -1,0 +1,1 @@
+A sign-in code for a server other than the one the app is set to is no longer followed silently: the app shows the address and asks first. A failed sign-in at another server no longer changes the stored address. The session cookie is now kept HttpOnly and SameSite=Lax, as the server sets it.

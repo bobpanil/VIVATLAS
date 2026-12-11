@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VIVATLAS design language</title>
+<script>
+(function(){try{var m=localStorage.getItem('vivatlas-theme')||'auto';
+var d=m==='dark'||m==='oled'||(m==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);
+if(d)document.documentElement.setAttribute('data-theme',m==='oled'?'oled':'dark');
+document.documentElement.setAttribute('data-thememode',m);}catch(e){}})();
+</script>
+<link rel="stylesheet" href="css/vivatlas.css">
+<style>
+    /* Page furniture for this style guide only — not part of the system. */
+    .wrap { max-width: 940px; margin: 0 auto; padding: var(--s-xl) var(--s-lg) 80px; }
+    .sec { margin: var(--s-xxl) 0; }
+    .sec > h2 {
+        font-size: 12px; font-weight: 700; text-transform: uppercase;
+        letter-spacing: 0.06em; color: var(--mute);
+        margin: 0 0 var(--s-md); padding-bottom: var(--s-sm);
+        border-bottom: 1px solid var(--hairline-soft);
+    }
+    .row { display: flex; flex-wrap: wrap; gap: var(--s-md); align-items: flex-start; }
+    .row.tight { gap: var(--s-sm); align-items: center; }
+    .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--s-sm); }
+    .sw { border: 1px solid var(--hairline); border-radius: var(--r-sm); overflow: hidden; }
+    .sw i { display: block; height: 52px; }
+    .sw b { display: block; font-size: 11px; font-weight: 600; padding: 6px 8px 1px; color: var(--ink); }
+    .sw code { display: block; font-family: var(--mono); font-size: 10px; padding: 0 8px 6px; color: var(--mute); }
+    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--s-md); }
+    .note { font-size: 13px; color: var(--mute); margin: 0 0 var(--s-md); max-width: 62ch; }
+    .rule { font-size: 13px; color: var(--body-ink); border-inline-start: 3px solid var(--primary);
+            padding: 2px 0 2px var(--s-md); margin: 0 0 var(--s-md); max-width: 62ch; }
+    .themebar { position: sticky; top: 0; z-index: 30; background: var(--canvas);
+                padding: var(--s-md) 0; border-bottom: 1px solid var(--hairline-soft);
+                display: flex; gap: var(--s-sm); align-items: center; flex-wrap: wrap; }
+    .demo-card-body { padding: var(--s-md); }
+    .demo-card-body h3 { margin: 0 0 4px; font-size: 15px; font-weight: 600; color: var(--ink); }
+    .demo-card-body p { margin: 0; font-size: 13px; color: var(--mute); }
+    .modal-demo { position: static; width: 100%; max-height: none; }
+    .sheet-demo { position: static; width: 320px; max-width: 100%; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="wrap">
+
+<div class="themebar">
+    <strong style="font-size:13px;color:var(--ink)">Theme</strong>
+    <button class="filter" data-set="light">Light</button>
+    <button class="filter" data-set="dark">Dark</button>
+    <button class="filter" data-set="oled">OLED</button>
+    <button class="filter" data-set="auto">Auto</button>
+    <button class="btn-secondary" id="rtl" style="margin-inline-start:auto">Flip to RTL</button>
+</div>
+
+<main id="main">
+
+<h1 class="t-display" style="margin-top:var(--s-xl)">VIVATLAS design language</h1>
+<p class="note">A living style guide. Every element below is rendered by
+<code style="font-family:var(--mono);font-size:12px">css/vivatlas.css</code> —
+if something here looks wrong, the extraction is wrong.</p>
+
+<section class="sec">
+    <h2>Colour — ink ramp</h2>
+    <p class="note">Five steps of one olive-black. Body copy is <b>--body-ink</b>,
+    not --ink: the darkest ink is held back for headings.</p>
+    <div class="swatches" id="ink"></div>
+</section>
+
+<section class="sec">
+    <h2>Colour — surfaces</h2>
+    <p class="rule">The canvas is <b>darker</b> than the card on it. That inversion is
+    what reads as depth without a single shadow.</p>
+    <div class="swatches" id="surf"></div>
+</section>
+
+<section class="sec">
+    <h2>Colour — accents &amp; brand</h2>
+    <div class="swatches" id="acc"></div>
+</section>
+
+<section class="sec">
+    <h2>Type</h2>
+    <p class="note">IBM Plex Sans, weights 400–700 only. Tracking tightens as size
+    grows, and goes positive only on uppercase micro-text.</p>
+    <p class="eyebrow">Eyebrow · 12 / 700 / uppercase</p>
+    <p class="t-display">Display — 24 / 700 / −0.6px</p>
+    <p class="t-h1">H1 — 18 / 700 / −0.02em</p>
+    <p class="t-h2">H2 — 15 / 600 / −0.01em</p>
+    <p style="margin:0 0 var(--s-sm);max-width:62ch">Body — 16 / 400 / 1.5. The default
+    page text, set in <b>--body-ink</b> so that headings have somewhere darker to go.
+    Hierarchy is built from weight and size, never from colour.</p>
+    <p style="font-size:14px;margin:0 0 var(--s-sm)">Body small — 14 / 400</p>
+    <p class="t-caption" style="margin:0 0 var(--s-sm)">Caption — 13 / 500 / --mute</p>
+    <p class="t-key">Key label — 11 mono / uppercase / +0.1em</p>
+    <p class="t-mono-title">mono-title.example/path</p>
+</section>
+
+<section class="sec">
+    <h2>Buttons</h2>
+    <p class="rule"><b>One yellow button per screen. At most.</b> The yellow is loud so
+    that a single instance of it is unmistakably <i>the</i> action. A second destroys both.</p>
+    <div class="row tight">
+        <button class="cta" style="width:auto">Primary action</button>
+        <button class="btn-secondary">Secondary</button>
+        <button class="btn-danger">Delete</button>
+        <button class="btn-icon" title="A custom tooltip, after a delay">×</button>
+        <button class="btn-secondary" disabled>Disabled</button>
+    </div>
+</section>
+
+<section class="sec">
+    <h2>Form fields</h2>
+    <p class="note">Fields are 44px with 16px text — never smaller, or Safari on iOS
+    zooms the page on focus. The dropdown below shares those metrics exactly, so the
+    two line up top and bottom.</p>
+    <div class="grid2">
+        <label class="fld"><span>Name</span>
+            <input type="text" placeholder="Atlas of living things"></label>
+        <label class="fld"><span>Language</span>
+            <select><option>English</option><option>Русский</option><option>עברית</option></select></label>
+    </div>
+    <label class="fld" style="max-width:420px"><span>Description</span>
+        <textarea rows="3" placeholder="Optional"></textarea></label>
+    <div class="row tight">
+        <label style="font-size:14px"><input type="checkbox" checked> Checkbox takes the house yellow</label>
+        <label style="font-size:14px"><input type="radio" name="r" checked> Radio</label>
+    </div>
+</section>
+
+<section class="sec">
+    <h2>Cards &amp; boxes</h2>
+    <p class="rule">Flat. A white fill and one hairline border, no shadow. Hover darkens
+    the <b>border</b>, never the fill — the card keeps its colour and gains an edge.</p>
+    <div class="grid2">
+        <article class="card"><div class="demo-card-body">
+            <h3>Card</h3><p>Hover me — only the border moves.</p></div></article>
+        <div class="box"><h3>Box</h3>
+            <p style="margin:0;font-size:13px;color:var(--mute)">A section block. Same
+            flat treatment, more padding.</p></div>
+    </div>
+</section>
+
+<section class="sec">
+    <h2>Pill tabs</h2>
+    <p class="rule">Selection is a <b>fill flip</b>, not a tint. The selected pill goes to
+    solid ink. A row of coloured chips reads as a dashboard; this is not a dashboard.</p>
+    <div class="filters">
+        <a class="filter" href="#" aria-current="true">All <b>128</b></a>
+        <a class="filter" href="#">Recent <b>12</b></a>
+        <a class="filter" href="#">Shared <b>41</b></a>
+        <a class="filter" href="#">Private <b>87</b></a>
+    </div>
+</section>
+
+<section class="sec">
+    <h2>Tags — provenance as border style</h2>
+    <p class="rule">The <b>border style</b> says where a fact came from: solid = a rule
+    derived it, dashed = a model guessed it, filled = a human decided it. Carried by
+    form, not colour — so it survives colour-blindness and greyscale printing.</p>
+    <div class="tags">
+        <span class="tag" data-src="derived">derived</span>
+        <span class="tag" data-src="ai">guessed</span>
+        <span class="tag" data-src="manual">decided</span>
+        <span class="tag" data-src="derived">geography <em>14</em></span>
+    </div>
+</section>
+
+<section class="sec">
+    <h2>Badges</h2>
+    <div class="row tight">
+        <span class="badge">Neutral</span>
+        <span class="badge badge-primary">Owner</span>
+        <span class="badge badge-on">Enabled</span>
+        <span class="badge badge-off">Disabled</span>
+        <span class="badge badge-info">Info</span>
+    </div>
+</section>
+
+<section class="sec">
+    <h2>Modal</h2>
+    <p class="note">Pinned head, scrolling body, pinned foot — so the title and the
+    actions stay reachable however long the content runs. Shown inline here.</p>
+    <div class="modalcard modal-demo">
+        <div class="modal-head"><h1>Modal title</h1>
+            <button class="btn-icon" aria-label="Close">×</button></div>
+        <div class="modal-body" style="max-height:150px">
+            <p style="margin:0 0 var(--s-md)">The body scrolls, never the card.</p>
+            <p style="margin:0 0 var(--s-md)">The footer sits on --surface-doc, a shade
+            off the card, so the actions read as a separate register from the content.</p>
+            <p style="margin:0">More content, to prove the scroll.</p>
+        </div>
+        <div class="modal-foot">
+            <button class="btn-secondary">Cancel</button>
+            <button class="cta" style="width:auto">Save</button>
+        </div>
+    </div>
+</section>
+
+<section class="sec">
+    <h2>Sheet</h2>
+    <p class="note">An anchored popover — one of the few things allowed a shadow,
+    because it genuinely floats. Becomes a bottom panel on a phone.</p>
+    <div class="sheet sheet-demo">
+        <div class="sheet-head"><b style="font-size:14px;color:var(--ink)">Filters</b>
+            <button class="btn-icon" aria-label="Close">×</button></div>
+        <div class="sheet-body" style="max-height:120px">
+            <div class="filters" style="flex-direction:column;align-items:stretch">
+                <a class="filter" href="#" aria-current="true">Everything <b>128</b></a>
+                <a class="filter" href="#">Favourites <b>9</b></a>
+                <a class="filter" href="#">Archived <b>3</b></a>
+            </div>
+        </div>
+        <div class="sheet-foot"><button class="btn-secondary">Reset</button></div>
+    </div>
+</section>
+
+<section class="sec">
+    <h2>Toast &amp; tooltip</h2>
+    <p class="note">The toast is deliberately <b>not</b> tokenised — dark ink and warm
+    cream in every theme, so "it worked" never has to be re-read. The tooltip appears
+    after ~500ms, like the system one, so it doesn't flicker on a mouse passing over.</p>
+    <div class="row tight">
+        <button class="btn-secondary" id="toastbtn">Show toast</button>
+        <button class="btn-secondary" title="This is the custom tooltip chip">Hover for a tooltip</button>
+    </div>
+</section>
+
+<section class="sec">
+    <h2>Dark panel</h2>
+    <p class="rule">Dark in <b>every</b> theme, light included. Its colour comes from the
+    logo (#04060d), not the palette — so the artwork sits on it with no rectangle
+    showing. The active item is marked by a yellow rail: one of the few places besides
+    the primary button where the yellow may appear.</p>
+    <div class="panel" style="position:static;width:240px;height:auto;padding:var(--s-md) 0;border-radius:var(--r-md);border:1px solid var(--panel-line)">
+        <p class="eyebrow" style="margin:0 var(--s-lg) var(--s-sm)">Library</p>
+        <a class="panel-item" href="#" aria-current="page">Everything</a>
+        <a class="panel-item" href="#">Favourites</a>
+        <a class="panel-item" href="#">Archive</a>
+    </div>
+</section>
+
+</main>
+</div>
+
+<div class="toast" id="toast">Saved</div>
+
+<script src="js/theme.js"></script>
+<script src="js/dropdown.js"></script>
+<script src="js/tooltip.js"></script>
+<script>
+// Style-guide furniture only.
+var TOKENS = {
+    ink: [['--ink','Headings'],['--charcoal','Field labels'],['--body-ink','Body copy'],
+          ['--mute','Captions'],['--stone','Quietest'],['--ash','Disabled']],
+    surf: [['--canvas','The page'],['--surface-soft','Recessed'],['--surface-card','Raised'],
+           ['--surface-doc','Long-form'],['--hairline','Card border'],['--hairline-soft','Inner divider']],
+    acc: [['--primary','The one loud colour'],['--accent-blue','Focus, info'],['--accent-red','Danger'],
+          ['--accent-green','Success'],['--accent-purple','Category'],['--link-teal','Links'],
+          ['--zone-common','Zone: shared'],['--zone-private','Zone: private'],['--panel','Panel (from the logo)']]
+};
+Object.keys(TOKENS).forEach(function (id) {
+    document.getElementById(id).innerHTML = TOKENS[id].map(function (t) {
+        return '<div class="sw"><i style="background:var(' + t[0] + ')"></i>' +
+               '<b>' + t[1] + '</b><code>' + t[0] + '</code></div>';
+    }).join('');
+});
+
+document.querySelectorAll('[data-set]').forEach(function (b) {
+    b.addEventListener('click', function () {
+        vivatlasTheme.set(b.dataset.set);
+        mark();
+    });
+});
+function mark() {
+    var cur = vivatlasTheme.get();
+    document.querySelectorAll('[data-set]').forEach(function (b) {
+        b.setAttribute('aria-current', b.dataset.set === cur ? 'true' : 'false');
+    });
+}
+mark();
+
+document.getElementById('rtl').addEventListener('click', function () {
+    var rtl = document.documentElement.getAttribute('dir') === 'rtl';
+    document.documentElement.setAttribute('dir', rtl ? 'ltr' : 'rtl');
+    this.textContent = rtl ? 'Flip to RTL' : 'Back to LTR';
+});
+
+var t = document.getElementById('toast'), timer;
+document.getElementById('toastbtn').addEventListener('click', function () {
+    t.classList.add('show');
+    clearTimeout(timer);
+    timer = setTimeout(function () { t.classList.remove('show'); }, 2200);
+});
+</script>
+</body>
+</html>

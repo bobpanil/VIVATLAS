@@ -1,0 +1,15 @@
+/* VIVATLAS design language — the whole system, in order.
+   ============================================================================
+   <link rel="stylesheet" href="design-system/css/vivatlas.css">
+
+   The order matters: fonts and tokens must land before anything uses them.
+
+   For production, concatenate rather than @import — four serial requests is
+   three too many. Any bundler will inline these; without one:
+       cat fonts.css tokens.css base.css components.css > vivatlas.min.css
+   ------------------------------------------------------------------------- */
+
+@import url('fonts.css');
+@import url('tokens.css');
+@import url('base.css');
+@import url('components.css');

@@ -1,0 +1,202 @@
+/* VIVATLAS Clipper — the app's PostHog/design-lib palette: cream canvas, IBM Plex
+   Sans, one yellow action, thin hairlines, no shadows. Adapts to dark mode. */
+:root {
+  --primary: #f7a501;
+  --primary-pressed: #dd9001;
+  --on-primary: #23251d;
+  --ink: #23251d;
+  --body-ink: #4d4f46;
+  --mute: #6c6e63;
+  --hairline: #bfc1b7;
+  --hairline-soft: #dcdfd2;
+  --canvas: #eeefe9;
+  --surface-card: #ffffff;
+  --zone-common: #157a56;   /* public */
+  --zone-private: #8a5d00;   /* private */
+  --accent-red: #cd4239;
+  --chip: rgba(120, 120, 110, 0.18);
+  --sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --r-sm: 6px;
+  --r-md: 9px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --on-primary: #23251d;
+    --ink: #edefe6;
+    --body-ink: #c9ccbf;
+    --mute: #9a9c90;
+    --hairline: #4a4d3f;
+    --hairline-soft: #3a3d31;
+    --canvas: #23251d;
+    --surface-card: #2c2f26;
+    --zone-common: #4cc79b;
+    --zone-private: #e0a63a;
+    --chip: rgba(255, 255, 255, 0.12);
+  }
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  width: 340px;
+  font-family: var(--sans);
+  color: var(--ink);
+  background: var(--canvas);
+}
+
+.head { position: relative; display: block; padding: 0; margin: 0 0 8px; }
+/* Full-width logo, edge to edge. One image per colour scheme. */
+.logo { display: block; width: 100%; height: auto; }
+.logo-dark { display: none; }
+@media (prefers-color-scheme: dark) {
+  .logo-light { display: none; }
+  .logo-dark { display: block; }
+}
+
+/* Cog — floats over the top-right of the logo; only once signed in. */
+.cog {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--chip);
+  color: var(--ink);
+  cursor: pointer;
+}
+.cog svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.cog:hover { color: var(--primary); }
+body:not(.signed-in) .cog { display: none !important; }
+
+.body { position: relative; padding: 10px 18px 16px; }
+
+.banner {
+  margin: 0 18px 8px;
+  padding: 8px 10px;
+  border-radius: var(--r-sm);
+  font-size: 13px;
+  border: 1px solid var(--hairline-soft);
+  background: var(--surface-card);
+}
+.banner.err { border-color: var(--accent-red); color: var(--accent-red); }
+.banner.ok { border-color: var(--zone-common); color: var(--zone-common); }
+
+.step { display: flex; flex-direction: column; gap: 10px; }
+.step[hidden] { display: none; }
+
+.lead { margin: 4px 0 0; font-size: 15px; font-weight: 600; }
+.server-note { margin: 0; font-size: 12px; color: var(--mute); word-break: break-all; }
+
+.field { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--body-ink); }
+.field > span { font-weight: 600; }
+
+input {
+  width: 100%;
+  padding: 9px 10px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--ink);
+  background: var(--surface-card);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-sm);
+}
+input:focus { outline: 2px solid var(--primary); outline-offset: 1px; border-color: var(--primary); }
+
+button { font: inherit; cursor: pointer; }
+
+.btn-primary {
+  padding: 10px 12px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--on-primary);
+  background: var(--primary);
+  border: 1px solid var(--primary-pressed);
+  border-radius: var(--r-sm);
+}
+.btn-primary:hover { background: var(--primary-pressed); }
+.btn-primary:disabled { opacity: 0.55; cursor: default; }
+
+.btn-ghost {
+  padding: 8px 10px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--body-ink);
+  background: transparent;
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-sm);
+}
+.btn-ghost:hover { border-color: var(--ink); color: var(--ink); }
+.btn-ghost.wide { width: 100%; }
+
+/* Title row: the title fills the width, the visibility control sits on its right. */
+.cap-row { display: flex; align-items: stretch; gap: 8px; }
+.cap-title { flex: 1 1 auto; min-width: 0; }
+
+.vis {
+  flex: none;
+  width: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background: var(--surface-card);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-sm);
+  color: var(--mute);
+}
+.vis:hover { border-color: var(--ink); }
+.vis svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; display: none; }
+.vis[data-vis="default"] { color: var(--mute); }
+.vis[data-vis="default"] .i-auto { display: block; }
+.vis[data-vis="private"] { color: var(--zone-private); border-color: var(--zone-private); }
+.vis[data-vis="private"] .i-lock { display: block; }
+.vis[data-vis="public"] { color: var(--zone-common); border-color: var(--zone-common); }
+.vis[data-vis="public"] .i-globe { display: block; }
+
+/* Add + Rescan, side by side. */
+.two { display: flex; gap: 8px; }
+.two .btn-primary { flex: 1 1 auto; }
+.two .btn-ghost { flex: none; }
+
+/* Segmented Private / Public control (cog default). */
+.seg { display: inline-flex; width: 100%; border: 1px solid var(--hairline); border-radius: var(--r-sm); overflow: hidden; }
+.seg-btn {
+  flex: 1 1 0;
+  padding: 7px 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--mute);
+  background: var(--surface-card);
+  border: none;
+}
+.seg-btn + .seg-btn { border-left: 1px solid var(--hairline); }
+.seg-btn.on[data-v="private"] { color: #fff; background: var(--zone-private); }
+.seg-btn.on[data-v="public"] { color: #fff; background: var(--zone-common); }
+
+/* Cog settings panel — overlays the capture step. */
+.cogpanel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.cogpanel[hidden] { display: none; }
+.cog-head { display: flex; align-items: center; justify-content: space-between; }
+.cog-head b { font-size: 15px; }
+.cog-close {
+  width: 28px; height: 28px; padding: 0; line-height: 1;
+  font-size: 20px; color: var(--mute);
+  background: transparent; border: 1px solid var(--hairline); border-radius: var(--r-sm);
+}
+.cog-close:hover { color: var(--ink); border-color: var(--ink); }
+.cog-block { display: flex; flex-direction: column; gap: 5px; }
+.cog-label { font-size: 12px; font-weight: 600; color: var(--body-ink); }
+.cog-val { margin: 0; font-size: 13px; color: var(--ink); word-break: break-all; }
+.cog-hint { margin: 2px 0 0; font-size: 11px; color: var(--mute); }

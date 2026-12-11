@@ -1,0 +1,6545 @@
+/* IBM Plex Sans — the only font in the PostHog kit. Ships alongside the
+   program rather than pulled from the internet: the catalogue is
+   self-contained and must open even when the network is dead. Split by
+   alphabet — a Russian page doesn't download the Latin tails.
+
+   Weight 400-700 only. The kit records 800 for large headings, but
+   IBM Plex Sans has no such weight: Google returns an error page for an 800
+   request. Setting 800 means forcing the browser to fake the boldness, and
+   the letters smear. We take 700, the heaviest real one. */
+
+@font-face {
+    font-family: 'IBM Plex Sans';
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url('/static/fonts/plex-cyrillic-ext.woff2') format('woff2');
+    unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+
+@font-face {
+    font-family: 'IBM Plex Sans';
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url('/static/fonts/plex-cyrillic.woff2') format('woff2');
+    unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+@font-face {
+    font-family: 'IBM Plex Sans';
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url('/static/fonts/plex-latin-ext.woff2') format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+    font-family: 'IBM Plex Sans';
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url('/static/fonts/plex-latin.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* The styling is taken from the design-lib/posthog kit — the very one that
+   sits in this same catalogue. The values aren't invented: they're read from
+   its DESIGN.md, and the names here are the same as there.
+
+   The essentials of this system:
+     - the canvas is cream (#eeefe9), NOT white. The kit makes this a separate
+       rule;
+     - the yellow button is the only loud colour. The kit requires: no more
+       than one yellow button per screen;
+     - cards are flat: a thin olive border, no shadows at all;
+     - hierarchy is built from weight and size, not colour.
+
+   There's deliberately no dark theme here. The kit doesn't describe one, and
+   inventing it would mean passing our own invention off as PostHog's house
+   style. */
+
+:root {
+    color-scheme: light;
+
+    /* --- kit colours --- */
+    --primary: #f7a501;
+    --primary-pressed: #dd9001;
+    --on-primary: #23251d;
+
+    --ink: #23251d;
+    --body-ink: #4d4f46;
+    --charcoal: #33342d;
+    --mute: #6c6e63;
+    --ash: #9b9c92;
+    /* Was #b6b7af — ~1.9:1 on the cream background, text on it failed WCAG AA.
+       We raised the contrast while keeping it the "quietest" level. For strict
+       AA on small text — push further toward #6c6e63 (like --mute). */
+    --stone: #767970;
+
+    /* Zone colours (shared/private) — as tokens, not raw hex: on the light
+       theme they need to be dark (pass WCAG AA as text), on the dark theme
+       light (otherwise dark amber blends into the dark background). See
+       [data-theme] below. */
+    --zone-common: #157a56;
+    --zone-private: #8a5d00;
+
+    --hairline: #bfc1b7;
+    --hairline-soft: #dcdfd2;
+
+    --canvas: #eeefe9;
+    --surface-soft: #e5e7e0;
+    --surface-card: #ffffff;
+    --surface-doc: #fcfcfa;
+    --surface-dark: #23251d;
+    --on-dark: #ffffff;
+    /* Text on the "ink" fill (--ink). On the light theme --ink is dark — the
+       text is white; on the dark theme --ink lightens and the text must
+       darken, otherwise it's white on white and nothing shows. */
+    --on-ink: #ffffff;
+
+    --link-teal: #1078a3;
+    --accent-blue: #2c84e0;
+    --accent-blue-soft: #dceaf6;
+    --accent-red: #cd4239;
+    --accent-red-soft: #f7d6d3;
+    --accent-green: #2c8c66;
+    --accent-green-soft: #d9eddf;
+    --accent-purple: #7c44a6;
+    --accent-purple-soft: #e7d8ee;
+    --focus-ring: rgba(59, 130, 246, 0.5);
+
+    /* --- kit fonts --- */
+    --sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --mono: ui-monospace, 'SF Mono', 'Cascadia Mono', 'JetBrains Mono', Consolas, monospace;
+
+    /* --- kit radii and spacing --- */
+    --r-xs: 3px;
+    --r-sm: 6px;
+    --r-md: 9px;
+    --r-lg: 13px;
+    --r-full: 9999px;
+    --radius: var(--r-md);
+
+    --s-xs: 4px;
+    --s-sm: 8px;
+    --s-md: 12px;
+    --s-lg: 16px;
+    --s-xl: 24px;
+    --s-xxl: 32px;
+
+    --sidebar-w: 240px;
+    --sidebar-rail: 64px;   /* collapsed sidebar: icons only */
+
+    /* --- dark panel --------------------------------------------------------
+       The background is taken not from the PostHog kit but from the logo
+       itself: it arrives with its own black #06080f, and if the panel were a
+       different shade, a rectangle would show around the image. The panel
+       continues the logo's canvas.
+
+       This is a deliberate departure from the kit: there the doc-sidebar is
+       cream. But the main logo is drawn light on black, and on cream it would
+       have to change — and it takes priority here.
+
+       The logo's palette and PostHog's palette nearly match: the house orange
+       on the artwork is declared #f39e05, PostHog's is #f7a501 — a hair's
+       difference. So the yellow button stays the kit's yellow button and
+       doesn't clash with the logo. */
+    --panel: #04060d;
+    --panel-text: #b9b2a2;   /* stone from the logo's palette */
+    --panel-bright: #eae7dc; /* cream from the same */
+    --panel-mute: #565342;   /* olive from the same */
+    --panel-line: #1c2030;
+
+    /* How many cards per row. Changed by the knob above the grid and remembered. */
+    --cols: 4;
+
+    /* Old names kept as aliases of the new ones: they're relied on by more
+       than a thousand lines below, and rewriting each one just to rename is a
+       sure way to make typos out of nothing. */
+    --bg: var(--canvas);
+    --surface: var(--surface-card);
+    --surface-2: var(--surface-doc);
+    --text: var(--ink);
+    --muted: var(--body-ink);
+    --faint: var(--mute);
+    --line: var(--hairline-soft);
+    --line-strong: var(--hairline);
+    --shadow: none;  /* the kit forbids shadows: cards lie flat on the canvas */
+    --step: 4px;
+}
+
+/* --- dark theme ----------------------------------------------------------
+   The PostHog kit describes no dark theme — this is our addition by request.
+   We override the base colours; the old alias names follow along by
+   themselves. The panel is dark anyway, so little changes. The yellow button
+   and its dark text work on both backgrounds, so we leave --on-primary
+   alone. */
+:root[data-theme="dark"] {
+    color-scheme: dark;
+
+    --ink: #ecefe4;
+    --on-ink: #16181a;
+    --body-ink: #c3c6ba;
+    --charcoal: #d9dccf;
+    --mute: #95988c;
+    --ash: #7f8278;
+    --stone: #6d7066;
+
+    /* Lighter on the dark background, otherwise dark amber/green blend into the card. */
+    --zone-common: #35c495;
+    --zone-private: #d99a2a;
+
+    --hairline: #3b3f36;
+    --hairline-soft: #2c2f28;
+
+    --canvas: #16181a;
+    --surface-soft: #1e2124;
+    --surface-card: #24272b;
+    --surface-doc: #1b1e21;
+    --surface-dark: #0b0c0a;
+
+    --accent-blue-soft: #1b2f47;
+    --accent-red-soft: #40211f;
+    --accent-green-soft: #143528;
+    --accent-purple-soft: #2c2140;
+    --focus-ring: rgba(90, 150, 240, 0.5);
+}
+
+/* --- OLED: pure black so pixels switch off on AMOLED screens --- */
+:root[data-theme="oled"] {
+    color-scheme: dark;
+
+    --ink: #eef0e6;
+    --on-ink: #000000;
+    --body-ink: #c3c6ba;
+    --charcoal: #d9dccf;
+    --mute: #8f9288;
+    --ash: #74776e;
+    --stone: #5f6259;
+
+    --zone-common: #37cc9a;
+    --zone-private: #e0a63a;
+
+    --hairline: #333630;
+    --hairline-soft: #1e201c;
+
+    --canvas: #000000;
+    --surface-soft: #0b0b0c;
+    --surface-card: #0e0f10;
+    --surface-doc: #060607;
+    --surface-dark: #000000;
+
+    --panel: #000000;
+    --panel-line: #16171c;
+
+    --accent-blue-soft: #12233a;
+    --accent-red-soft: #331917;
+    --accent-green-soft: #0e2a20;
+    --accent-purple-soft: #221836;
+    --focus-ring: rgba(90, 150, 240, 0.5);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+/* Scrollbars: everywhere we reserve the space (scrollbar-gutter) so the UI
+   doesn't jump when they appear/disappear, and we draw our own thin bar
+   instead of the system one. */
+html {
+    scrollbar-gutter: stable;
+}
+
+* {
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+}
+
+::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--line-strong);
+    border: 2px solid transparent;
+    border-radius: 999px;
+    background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--mute);
+    background-clip: padding-box;
+}
+
+body {
+    margin: 0;
+    background: var(--canvas);
+    color: var(--body-ink);
+    font-family: var(--sans);
+    font-size: 16px;   /* the kit's body-md */
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+}
+
+a {
+    color: inherit;
+}
+
+/* Forms inherit the page font. Without this, buttons with no explicit
+   font-family (e.g. the "×" close crosses on the sheet/scan bar) fall back to
+   system Arial and break the kit's single font. We inherit ONLY the family —
+   controls keep their own sizes. */
+button,
+input,
+select,
+textarea,
+optgroup {
+    font-family: inherit;
+}
+
+/* --- shell: sidebar and content -------------------------------------------
+   Panel 240px, cream, sticky — like the kit's doc-sidebar. On a narrow screen
+   it slides off the edge and comes out via a button; the yellow "Add" button
+   then moves into the top bar to stay visible at any width. */
+
+/* We hide the "skip to content" link the same way as .vh-text — clipping it
+   to a point, not pushing it off the left edge (left: -9999px). In rtl,
+   pushing left blew up the document width by 10000px and shifted the whole
+   page; clipping doesn't touch layout. */
+.skip {
+    position: absolute;
+    top: 0;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+    background: var(--ink);
+    color: var(--on-ink);
+    padding: 0;
+    z-index: 100;
+}
+
+.skip:focus {
+    inset-inline-start: 8px;
+    top: 8px;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip: auto;
+    clip-path: none;
+    padding: 10px 16px;
+}
+
+/* The checkbox that opens the panel. Hidden from sight but not from the
+   keyboard: display: none would take it away from those who tab through the
+   page. */
+.navt {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
+}
+
+/* At desktop the panel is the persistent sidebar, so this toggle does nothing —
+   remove it from the a11y tree and the tab order there. Otherwise it's an
+   orphaned, unlabelled tab stop: its only label (the burger) is display:none on
+   desktop, which reads to a screen reader as an unnamed checkbox. */
+@media (min-width: 769px) {
+    .navt { display: none; }
+}
+
+.vh-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+.side {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: var(--sidebar-w);
+    background: var(--panel);
+    color: var(--panel-text);
+    border-right: 1px solid var(--panel-line);
+    padding: var(--s-lg) var(--s-lg) var(--s-lg);
+    /* Only the top part (.side-scroll) scrolls; the panel itself doesn't, so
+       the popup account/theme menus aren't clipped. */
+    overflow: visible;
+    z-index: 30;
+    /* Column: the top (.side-scroll) stretches, the bottom (.side-user) is
+       pinned to the base. */
+    display: flex;
+    flex-direction: column;
+}
+
+/* The top, scrollable part of the panel: logo, button, sections, folders.
+   Vertical scroll only; no horizontal (long folder names are clipped with an
+   ellipsis). We hide the bar — it overlapped the folder counts on the right:
+   the list still scrolls by wheel/touch as before. */
+.side-scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    scrollbar-width: none;             /* Firefox: no bar */
+}
+
+.side-scroll::-webkit-scrollbar {      /* WebKit: no bar */
+    width: 0;
+    height: 0;
+}
+
+/* Logo stacked and centred: icon, word, tagline. They arrive with their own
+   black background — the panel is fitted to it, no seam. */
+.logo {
+    display: block;
+    text-align: center;
+    margin: 0;
+}
+
+.logo-mark {
+    display: block;
+    height: 122px;   /* icon ~1.7x larger (was 72px) */
+    width: auto;
+    margin: 0 auto;
+}
+
+/* The word spans the full width — to the edges of the "Add" button. The top
+   margin equals the tagline's bottom margin so the three elements sit at
+   equal spacing. */
+.logo-word {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: 10px auto 0;
+}
+
+/* The tagline spans the panel's full width — the same as the "Add" button.
+   Three words set at the edges and centre, the dots in the house orange, as
+   on the logo. */
+.logo-tagline {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45em;
+    margin: 10px 0 0;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--panel-bright);
+}
+
+.logo-tagline i {
+    font-style: normal;
+    color: var(--primary);
+}
+
+/* Separator and large gap: the button and sections are pushed away from the logo. */
+.side-sep {
+    border: 0;
+    /* Colour and weight — like the section icons: the previous dark one was lost against the background. */
+    border-top: 1.5px solid #7d7a68;
+    margin: var(--s-md) 0 var(--s-md);
+}
+
+/* Section icons. Painted the colour of the adjacent text. */
+.ic {
+    width: 16px;
+    height: 16px;
+    flex: none;
+}
+
+/* Full width. In the kit content is capped at 1280px — but there it's a
+   marketing page with text, and here it's a showcase: extra centimetres of
+   screen become extra cards, not whitespace at the edges. */
+.main {
+    /* Logical margin for the panel: left in ltr, right in rtl. One source of
+       truth so rtl and phone don't diverge. */
+    margin-inline-start: var(--sidebar-w);
+    padding: var(--s-xl) var(--s-xl) 80px;
+}
+
+/* --- collapsing the panel into a narrow icon column (on desktop) --- */
+
+/* The "collapse/expand" button — an icon at the bottom of the panel, at the
+   right edge of the "help/theme" row. The arrow flips when collapsed. */
+.side-collapse {
+    margin-inline-start: auto;
+}
+
+.side-collapse svg {
+    width: 16px;
+    height: 16px;
+    transition: transform 0.15s ease;
+}
+
+/* The "plus" icon of the "Add" button — shown only when collapsed. */
+.side-cta-plus {
+    display: none;
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1;
+}
+
+/* Collapsed — desktop only: on a phone the panel already slides out via the
+   burger. The panel stays visible and working — we hide ONLY the labels, the
+   icons live on. */
+@media (min-width: 769px) {
+    html.side-collapsed .side {
+        width: var(--sidebar-rail);
+        padding-inline: 8px;
+        /* In the collapsed column the popup menus (account/theme) spill out to
+           the right over .main; we lift the panel above the sticky header (50)
+           so the header doesn't cover them. Below the modal (100). */
+        z-index: 55;
+    }
+
+    html.side-collapsed .main {
+        margin-inline-start: var(--sidebar-rail);
+    }
+
+    html.side-collapsed .side .logo-word,
+    html.side-collapsed .side .logo-tagline,
+    html.side-collapsed .side .side-sub-head,
+    html.side-collapsed .side .side-sub-hint,
+    html.side-collapsed .side .side-acct-info,
+    html.side-collapsed .side .side-acct-caret,
+    html.side-collapsed .side .side-item > span,
+    html.side-collapsed .side .side-item > b,
+    html.side-collapsed .side .side-sub > span,
+    html.side-collapsed .side .side-sub > b,
+    html.side-collapsed .side .side-tag,
+    html.side-collapsed .side .side-cta-text {
+        display: none;
+    }
+
+    html.side-collapsed .side .side-item,
+    html.side-collapsed .side .side-sub,
+    html.side-collapsed .side .side-cta,
+    html.side-collapsed .side .side-acct-btn {
+        justify-content: center;
+        padding-inline: 0;
+    }
+
+    html.side-collapsed .side .side-cta-plus {
+        display: inline-block;
+    }
+
+    html.side-collapsed .side .logo-mark {
+        height: 40px;
+    }
+
+    /* The "help/theme/collapse" row — in the narrow column we stack it so the
+       icons fit. "Collapse" then isn't pinned to the right. */
+    html.side-collapsed .side .side-utility {
+        flex-direction: column;
+    }
+
+    html.side-collapsed .side .side-collapse {
+        margin-inline-start: 0;
+    }
+
+    html.side-collapsed .side-collapse svg {
+        transform: scaleX(-1);
+    }
+}
+
+/* On a phone the panel opens via the burger — "collapse" is pointless here.
+   The .side selector is there to override the later .side-icon{display:inline-flex}. */
+@media (max-width: 768px) {
+    .side .side-collapse {
+        display: none;
+    }
+}
+
+.brand {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+    text-decoration: none;
+}
+
+.brand span {
+    color: var(--primary);   /* the only yellow dot besides the button */
+}
+
+/* the kit's button-primary: yellow #f7a501, dark-olive text, 40px, 6px. */
+.cta {
+    display: block;
+    background: var(--primary);
+    color: var(--on-primary);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.5;
+    text-align: center;
+    text-decoration: none;
+    padding: 9px 16px;
+    min-height: 40px;
+    border: 0;
+    border-radius: var(--r-md);
+    cursor: pointer;
+}
+
+.cta:active {
+    background: var(--primary-pressed);
+}
+
+.cta-sm {
+    padding: 8px 14px;
+    min-height: 36px;
+    font-size: 13px;
+}
+
+/* The "Add" button is now at the bottom of the panel (above the account) — margin below down to the line. */
+.side-cta {
+    margin: 0 0 var(--s-md);
+}
+
+/* Sections and folders — with breathing room between rows (the "space it out" request). */
+.side-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+/* Filter-group subheading: smaller than a section, with an icon. */
+.fgroup {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    color: #7d7a68;
+    margin: var(--s-lg) 0 var(--s-sm);
+}
+
+.fgroup .ic {
+    width: 13px;
+    height: 13px;
+    color: var(--mute);
+}
+
+/* Panel section heading. The kit allows uppercase only here and in captions —
+   nowhere else. */
+.eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.33;
+    text-transform: uppercase;
+    color: var(--mute);
+    margin: var(--s-xl) 0 var(--s-sm);
+}
+
+.eyebrow .ic {
+    width: 14px;
+    height: 14px;
+}
+
+/* On the dark panel olive #565342 reads poorly — captions there are lighter. */
+.side .eyebrow {
+    color: #7d7a68;
+}
+
+.side-nav .eyebrow:first-child {
+    margin-top: 0;
+}
+
+.side-item {
+    display: flex;
+    align-items: center;
+    gap: var(--s-sm);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.43;
+    color: var(--panel-text);
+    text-decoration: none;
+    padding: 6px 10px;
+    margin: 0;   /* no wider than the "Add" button: the backdrop stays within the content bounds */
+    border-radius: var(--r-sm);
+    min-height: 32px;
+}
+
+.side-item > span {
+    flex: 1;   /* text stretches, the counter moves to the right */
+}
+
+.side-item .ic {
+    color: var(--mute);   /* the icon is dimmer than the text until the item is active */
+}
+
+.side-item:hover {
+    background: #141a2b;
+    color: var(--panel-bright);
+}
+
+.side-item:hover .ic {
+    color: var(--panel-text);
+}
+
+/* The active item must be VISIBLE. The previous dark #161b2c nearly blended
+   into the background. Now: a noticeably lighter backdrop, an orange bar on
+   the left, and bright bold text. The bar — via an inset shadow, so the
+   spacing isn't disturbed. */
+.side-item.on,
+.side-item.on:hover {
+    background: #232c44;
+    color: var(--panel-bright);
+    font-weight: 600;
+    box-shadow: inset 3px 0 0 var(--primary);
+}
+
+.side-item.on .ic {
+    color: var(--primary);
+}
+
+.side-item b {
+    font-size: 12px;
+    font-weight: 600;
+    color: #8a8672;
+}
+
+.side-item.on b {
+    color: var(--panel-bright);
+}
+
+/* --- bottom of the panel: account + the "help/theme/collapse" icon row --- */
+
+/* The line above the bottom block — like the divider under the logo. */
+.side-sep-foot {
+    border: 0;
+    border-top: 1.5px solid #7d7a68;
+    margin: 0 0 var(--s-sm);
+}
+
+/* Account: icon + email + counters; on press — a menu (upward). */
+.side-acct {
+    position: relative;
+}
+
+.side-acct-btn {
+    display: flex;
+    align-items: center;
+    gap: var(--s-md);
+    width: 100%;
+    border: 0;
+    background: none;
+    font-family: var(--sans);
+    color: var(--panel-text);
+    text-align: start;
+    padding: 9px 8px;
+    border-radius: var(--r-sm);
+    cursor: pointer;
+}
+
+.side-acct-btn:hover {
+    background: #141a2b;
+}
+
+.side-acct-ava {
+    position: relative;
+    flex: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #2b3550;
+    color: var(--panel-bright);
+    font-size: 12px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.side-acct-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: inherit;
+}
+
+.side-acct-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    line-height: 1.3;
+}
+
+.side-acct-email {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--panel-bright);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.side-acct-role {
+    font-size: 11px;
+    color: #8a8672;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.side-acct-caret {
+    width: 12px;
+    height: 12px;
+    flex: none;
+    color: #7d7a68;
+}
+
+.side-acct-menu {
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    min-width: 190px;
+    background: var(--surface-card);
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-md);
+    box-shadow: 0 -12px 32px -12px rgba(0, 0, 0, 0.5);
+    padding: 6px;
+    z-index: 45;
+}
+
+/* The bottom icon row: help, theme, collapse. No labels — icons only. */
+.side-utility {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 4px;
+}
+
+.side-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    flex: none;
+    border: 0;
+    background: none;
+    border-radius: var(--r-sm);
+    color: var(--panel-text);
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.side-icon:hover {
+    background: #141a2b;
+    color: var(--panel-bright);
+}
+
+.side-icon .ic,
+.side-icon > svg {
+    width: 16px;
+    height: 16px;
+    color: var(--mute);
+}
+
+.side-icon:hover .ic,
+.side-icon:hover > svg {
+    color: var(--panel-text);
+}
+
+.side-icon.on,
+.side-icon.on .ic {
+    color: var(--primary);
+}
+
+/* Theme switcher: an icon in the row; pressing cycles the mode, and for a
+   second a yellow chip with the mode's name flies out to the side. The icon
+   depends on the mode. */
+.side-theme {
+    position: relative;
+}
+
+.side-theme-btn {
+    border: 0;
+    background: none;
+    font-family: var(--sans);
+    cursor: pointer;
+}
+
+/* Theme icon: we show the one matching the current mode (data-thememode on
+   <html>). Before the attribute is set — light by default. */
+.theme-ic {
+    display: none;
+    align-items: center;
+    justify-content: center;
+}
+
+html[data-thememode="light"] .theme-ic[data-mode="light"],
+html[data-thememode="dark"] .theme-ic[data-mode="dark"],
+html[data-thememode="oled"] .theme-ic[data-mode="oled"],
+html[data-thememode="auto"] .theme-ic[data-mode="auto"],
+html:not([data-thememode]) .theme-ic[data-mode="light"] {
+    display: inline-flex;
+}
+
+/* Mode chip: yellow, flies out to the RIGHT (in rtl — toward the content)
+   from the icon and fades. Hidden by default. */
+.side-theme-pill {
+    position: absolute;
+    inset-inline-start: calc(100% + 8px);
+    top: 50%;
+    white-space: nowrap;
+    background: var(--primary);
+    color: var(--on-primary);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    padding: 3px 9px;
+    border-radius: 999px;
+    box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.5);
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(-50%) translateX(-8px) scale(0.9);
+    transform-origin: center left;
+    transition: opacity 0.16s ease, transform 0.16s ease;
+    z-index: 46;
+}
+
+.side-theme-pill.show {
+    opacity: 1;
+    transform: translateY(-50%) translateX(0) scale(1);
+}
+
+/* In rtl the chip sits to the left of the icon — it should also fly outward
+   (left), not inward: we mirror the shift and the growth origin. */
+[dir="rtl"] .side-theme-pill {
+    transform: translateY(-50%) translateX(8px) scale(0.9);
+    transform-origin: center right;
+}
+
+[dir="rtl"] .side-theme-pill.show {
+    transform: translateY(-50%) translateX(0) scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .side-theme-pill,
+    [dir="rtl"] .side-theme-pill,
+    .side-theme-pill.show,
+    [dir="rtl"] .side-theme-pill.show {
+        transition: opacity 0.16s ease;
+        transform: translateY(-50%);
+    }
+}
+
+/* Our own tooltip (replacing the native title, see tooltip.js) — a dark chip
+   above the element. Above everything (modal 100, lists 200), hence z-index
+   300. */
+.tip {
+    position: fixed;
+    z-index: 300;
+    max-width: 280px;
+    padding: 5px 9px;
+    background: var(--ink);
+    color: var(--on-ink);
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.35;
+    border-radius: var(--r-sm);
+    box-shadow: 0 6px 20px -6px rgba(0, 0, 0, 0.45);
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(2px);
+    transition: opacity 0.12s ease, transform 0.12s ease;
+}
+
+.tip.show {
+    opacity: 1;
+    transform: none;
+}
+
+/* (The language switcher moved from the panel to Settings — its styles were removed.) */
+
+/* Folders — their own section under the "FOLDERS" heading, on the same level
+   as the views (no tree indent): so catalogue/drafts/changes and folders read
+   as equal items, not as branches of the "Catalogue". */
+.cat-list {
+    margin: 2px 0 var(--s-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+/* The "shared" tag on shared folders — a small muted chip on the right,
+   before the counter: distinguishes the shared catalogue from personal
+   folders. */
+.side-tag {
+    flex: none;
+    font-style: normal;
+    font-size: 9px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #8a8672;
+    background: #1b2236;
+    padding: 2px 6px;
+    border-radius: 999px;
+}
+
+.side-sub {
+    display: flex;
+    align-items: center;
+    gap: var(--s-sm);
+    font-size: 13px;
+    color: var(--panel-text);
+    text-decoration: none;
+    padding: 6px 10px;
+    margin: 0;   /* right edge — within the content bounds, no wider than the button */
+    border-radius: var(--r-sm);
+}
+
+.side-sub > span {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.side-sub .cicon {
+    width: 16px;
+    height: 16px;
+    flex: none;
+    color: var(--mute);
+}
+
+.side-sub.on .cicon {
+    color: var(--primary);
+}
+
+.side-sub b {
+    font-size: 11px;
+    font-weight: 600;
+    color: #8a8672;
+}
+
+.side-sub:hover {
+    background: #141a2b;
+    color: var(--panel-bright);
+}
+
+/* Active folder — the same treatment as the main section: a lighter backdrop,
+   an orange edge on the left, bright text. Lower in the hierarchy, but the
+   same highlight. */
+.side-sub.on,
+.side-sub.on:hover {
+    background: #232c44;
+    color: var(--panel-bright);
+    font-weight: 600;
+    box-shadow: inset 3px 0 0 var(--primary);
+}
+
+.side-sub.on b {
+    color: var(--panel-bright);
+}
+
+.side-sub-eyebrow {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #7d7a68;
+    margin: var(--s-sm) 0 2px;
+}
+
+/* Heading for the personal-folders group in the panel — separates them from the shared ones with a line. */
+.side-sub-head {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #7d7a68;
+    margin: var(--s-md) 0 2px;
+    padding-top: var(--s-sm);
+    border-top: 1px solid var(--panel-line);
+}
+
+.side-sub-hint {
+    font-size: 12px;
+    color: #7d7a68;
+    margin: 2px 0;
+}
+
+.side-sub-hint a {
+    color: var(--primary);
+}
+
+/* Smooth folder highlight when a dragged card hovers over it. */
+.side-sub {
+    transition: background 0.12s ease, box-shadow 0.12s ease, color 0.12s ease;
+}
+
+/* Drop target: we highlight the folder when a card is dragged over it. */
+.side-drop.drag-over {
+    background: #232c44;
+    color: var(--panel-bright);
+    box-shadow: inset 3px 0 0 var(--primary);
+}
+
+/* --- admin panel --- */
+
+.admin-users {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.admin-user {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--s-sm) var(--s-md);
+    padding: 10px 0;
+    border-bottom: 1px solid var(--hairline-soft);
+}
+
+.admin-user.off {
+    opacity: 0.6;
+}
+
+/* Avatar in the user's row — round, from the presets/upload (or disappears). */
+.admin-user-ava {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--r-full);
+    object-fit: cover;
+    background: var(--surface-soft);
+    border: 1px solid var(--hairline);
+    flex: none;
+}
+
+.admin-user-main {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 1;
+}
+
+.admin-user-name {
+    font-weight: 500;
+    color: var(--ink);
+}
+
+.admin-user-email {
+    font-size: 12px;
+    color: var(--mute);
+}
+
+.admin-user-tags {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+    flex: none;
+}
+
+.admin-tag {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: var(--r-full);
+    background: var(--surface-soft);
+    color: var(--body-ink);
+}
+
+.admin-tag-owner {
+    background: var(--primary);
+    color: var(--on-primary);
+}
+
+.admin-tag-on {
+    background: var(--accent-green-soft);
+    color: var(--zone-common);  /* darker than accent-green — passes AA contrast on the chip */
+}
+
+.admin-tag-off {
+    background: var(--accent-red-soft);
+    color: var(--accent-red);
+}
+
+.admin-user-you {
+    font-size: 12px;
+    color: var(--mute);
+    flex: none;
+}
+
+.admin-user form {
+    margin: 0;
+    flex: none;
+}
+
+/* Buttons per user: disable / reset password / delete — in a row, wrapping. */
+.admin-user-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-sm);
+    flex: none;
+}
+
+/* Narrow screen: the buttons drop to their own row under the name (past the
+   avatar), instead of spilling past the row's edge. */
+@media (max-width: 640px) {
+    .admin-user-actions {
+        flex-basis: 100%;
+        margin-inline-start: calc(36px + var(--s-md));
+    }
+}
+
+/* Labelled checkbox — open up free registration. */
+.admin-check {
+    display: flex;
+    align-items: center;
+    gap: var(--s-sm);
+    font-size: 14px;
+    color: var(--body-ink);
+    cursor: pointer;
+}
+
+/* A ready link (invitation/reset) — a read-only field; clicking selects it
+   all, easy to copy. */
+.admin-link-box {
+    margin: 4px 0 var(--s-md);
+}
+
+.admin-link-field {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-sm);
+    background: var(--surface-soft);
+    color: var(--body-ink);
+    font-family: var(--mono);
+    font-size: 12px;
+}
+
+.admin-keys {
+    margin: 0;
+}
+
+.admin-keys dt {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--mute);
+    margin-top: var(--s-md);
+}
+
+.admin-keys dd {
+    margin: 2px 0 0;
+    color: var(--ink);
+}
+
+.admin-secret {
+    font-family: var(--mono);
+    font-size: 13px;
+    letter-spacing: 0.02em;
+}
+
+/* The gap from the section note (.legend) to the fields/checkbox: it used to
+   be held by the "Save" button at the end of the form — now the button is in
+   the footer, and we set the top breathing room here, the same for all admin
+   forms. */
+.admin-form {
+    margin-top: var(--s-md);
+}
+
+/* Invitation: the email field and the "Create link" button — in one row. The
+   label stays above the field (inside .fld), the button sits to the right
+   flush with the field. */
+.invite-form {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--s-sm);
+}
+
+.invite-form .fld {
+    flex: 1;
+    min-width: 0;
+    margin-bottom: 0;
+}
+
+.invite-form .cta {
+    flex: none;
+    min-height: 46px;   /* flush with the height of the .admin-form .fld input field */
+    white-space: nowrap;
+}
+
+/* Email settings: a form in the panel. .fld styles only input[type=text],
+   and here there's a password, a number and a select — we give them the same
+   look explicitly. */
+.admin-form .fld input,
+.admin-form .fld select {
+    width: 100%;
+    font-family: var(--sans);
+    font-size: 16px; /* under 16px — Safari on phones zooms the page */
+    padding: 12px 14px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text);
+}
+
+.admin-form .fld input:focus,
+.admin-form .fld select:focus {
+    outline: none;
+    border-color: var(--accent-blue);
+    box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+/* Port and encryption — in one row, to avoid stretching the form. */
+.admin-row {
+    display: flex;
+    gap: var(--s-md);
+}
+
+.admin-row .fld {
+    flex: 1;
+}
+
+.admin-test {
+    margin-top: var(--s-md);
+    display: flex;
+    align-items: center;
+    gap: var(--s-md);
+    flex-wrap: wrap;
+}
+
+/* A successful action — as a green chip, paired with .auth-err (red). */
+.admin-ok {
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--ink);
+    background: var(--accent-green-soft);
+    border-radius: var(--r-md);
+    padding: 10px 14px;
+}
+
+/* Managing categories in settings: a list with deletion. */
+/* Compact category management: row = icon, name, counter, order, save,
+   delete. */
+.cat-manage {
+    list-style: none;
+    margin: 0 0 var(--s-sm);
+    padding: 0;
+}
+
+.catrow {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 0;
+}
+
+.catrow-form {
+    flex: 1;
+    min-width: 0;
+}
+
+/* Drag handle for the order. */
+.catrow-grip {
+    flex: none;
+    cursor: grab;
+    color: var(--stone);
+    font-size: 15px;
+    line-height: 1;
+    padding: 0 2px;
+    user-select: none;
+}
+
+.catrow-grip:active {
+    cursor: grabbing;
+}
+
+.catrow.dragging {
+    opacity: 0.5;
+}
+
+/* Settings section heading with an "i" circle: an explanation on hover. */
+.sec-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 10px;
+    /* The ⓘ info icon is taller than the heading text, so a section WITH a tip was
+       ~3px taller than one without — enough to push a whole column (e.g. Email) out
+       of line with the column beside it (Password, no tip). Pin the row height so a
+       heading is the same size with or without the icon. */
+    min-height: 18px;
+}
+
+/* Collapse arrow — at the end of the heading (right in ltr, left in rtl). */
+.sec-collapse {
+    margin-inline-start: auto;
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--mute);
+    cursor: pointer;
+}
+
+.sec-collapse svg {
+    width: 15px;
+    height: 15px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform 0.15s ease;
+}
+
+.sec-collapse:hover {
+    color: var(--ink);
+}
+
+/* Collapsed: we hide everything except the heading; the arrow points right;
+   the heading loses its bottom margin so the box becomes compact. */
+.box.collapsed > :not(.sec-head) {
+    display: none;
+}
+
+.box.collapsed .sec-head {
+    margin-bottom: 0;
+}
+
+.box.collapsed .sec-collapse svg {
+    transform: rotate(-90deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sec-collapse svg { transition: none; }
+}
+
+/* More specific than the general .box h3 (which has margin-bottom:10px,
+   because of which in flex the text drifted up and the "i" circle down). We
+   remove the margin — they line up on one line. */
+.box .sec-head h3 {
+    margin: 0;
+    line-height: 1;
+}
+
+/* The "i" circle — drawn with svg (circle + dot + stem), so it's always
+   perfectly centred and reads as an "i". */
+.sec-info {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    color: var(--mute);
+    cursor: help;
+    flex: none;
+    /* Capital letters "sit" in the upper part of the line, so a circle
+       aligned to the line's middle looks low. We lift it so its centre matches
+       the middle of the letters. */
+    transform: translateY(-2px);
+}
+
+.sec-info svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.sec-info:hover,
+.sec-info:focus {
+    color: var(--ink);
+    /* We lift the WHOLE "i" circle into a separate layer, not just the tooltip:
+       otherwise the section rows (further down the DOM) cover it. The layer is
+       above the rows, below the confirmation dialog (50). */
+    z-index: 40;
+}
+
+.sec-tip {
+    position: absolute;
+    /* To the side of the "i", not below it — otherwise it covers the section
+       rows. Logical property: in ltr it pops up to the right of the "i", in
+       rtl — to the left. */
+    top: -6px;
+    inset-inline-start: calc(100% + 8px);
+    width: 260px;
+    max-width: 60vw;
+    padding: 9px 12px;
+    background: var(--surface-card);
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-md);
+    box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.25);
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 400;
+    font-style: normal;
+    line-height: 1.45;
+    letter-spacing: normal;
+    text-transform: none;
+    color: var(--body-ink);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-4px);
+    transition: opacity 0.14s, transform 0.14s, visibility 0.14s;
+    pointer-events: none;
+    z-index: 30;
+}
+
+.sec-info:hover .sec-tip,
+.sec-info:focus .sec-tip {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+}
+
+/* Confirmation dialog — centred on the modal, in its style. */
+.confirm {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.confirm[hidden] {
+    display: none;
+}
+
+.confirm-scrim {
+    position: absolute;
+    inset: 0;
+    background: rgba(14, 16, 23, 0.45);
+}
+
+.confirm-card {
+    position: relative;
+    width: 380px;
+    max-width: 92%;
+    background: var(--surface-card);
+    border: 1px solid var(--hairline);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 20px 48px -16px rgba(0, 0, 0, 0.4);
+}
+
+.confirm-head {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--hairline);
+}
+
+.confirm-head h2 {
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.35;
+    color: var(--ink);
+    margin: 0;
+}
+
+.confirm-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-sm);
+    padding: 12px 20px;
+    border-top: 1px solid var(--hairline);
+}
+
+.catrow-form,
+.catrow-add {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    position: relative;
+}
+
+.catrow-add {
+    margin-top: var(--s-md);
+}
+
+.catrow-form input[type="text"],
+.catrow-add input[type="text"] {
+    flex: 1;
+    min-width: 0;
+    font-family: var(--sans);
+    font-size: 14px;
+    padding: 6px 9px;
+    min-height: 34px;
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-md);
+    background: var(--surface-card);
+    color: var(--ink);
+}
+
+.catrow-count {
+    font-size: 12px;
+    color: var(--mute);
+    min-width: 1.5ch;
+    text-align: center;
+    flex: none;
+}
+
+/* Icon button: shows the chosen icon or "+". */
+.cat-pick {
+    flex: none;
+    width: 34px;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-md);
+    background: var(--surface-card);
+    color: var(--body-ink);
+    cursor: pointer;
+}
+
+.cat-pick:hover {
+    border-color: var(--ink);
+}
+
+.cat-pick-empty {
+    font-size: 18px;
+    color: var(--mute);
+    line-height: 1;
+}
+
+.cicon {
+    width: 17px;
+    height: 17px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.catrow-btn {
+    flex: none;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    font-size: 14px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-sm);
+    background: transparent;
+    color: var(--mute);
+    cursor: pointer;
+}
+
+.catrow-btn:hover {
+    border-color: var(--ink);
+    color: var(--ink);
+}
+
+.catrow-del:hover {
+    border-color: var(--accent-red);
+    color: var(--accent-red);
+}
+
+/* Icon-picker grid — drops down under the row. */
+.icon-grid {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    z-index: 5;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(34px, 1fr));
+    gap: 4px;
+    padding: 8px;
+    background: var(--surface-card);
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-md);
+    box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.25);
+    max-height: 180px;
+    overflow-y: auto;
+}
+
+.icon-opt {
+    width: 34px;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid transparent;
+    border-radius: var(--r-sm);
+    background: var(--surface-soft);
+    color: var(--body-ink);
+    cursor: pointer;
+}
+
+.icon-opt:hover {
+    border-color: var(--ink);
+    color: var(--ink);
+}
+
+/* Your repositories in settings: a list + a connection form. */
+.src-manage {
+    list-style: none;
+    margin: 0 0 var(--s-md);
+    padding: 0;
+}
+
+/* Source row: a collapsed summary + an expandable edit form. */
+.src-row {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--hairline-soft);
+}
+
+/* Collapsed summary: name + full address on the left, "Edit"/"Delete" on the right. */
+.src-summary {
+    display: flex;
+    align-items: center;
+    gap: var(--s-sm);
+}
+
+.src-summary-text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.src-summary-name {
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.src-summary-addr {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--mute);
+    word-break: break-all;
+}
+
+.src-edit {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-sm);
+    margin: var(--s-sm) 0 0;
+}
+
+.src-edit-top {
+    display: flex;
+    align-items: center;
+    gap: var(--s-sm);
+}
+
+.src-edit-top select {
+    flex: none;
+}
+
+.src-edit-top input[type="text"] {
+    flex: 1;
+    min-width: 0;
+}
+
+.src-edit-top button {
+    flex: none;
+}
+
+/* The "Scan" button after a click: a spinner turns while the transition to
+   the home page's progress bar happens. */
+.src-scan.scanning {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    opacity: 0.85;
+    cursor: default;
+}
+
+.src-scan.scanning::before {
+    content: "";
+    width: 14px;
+    height: 14px;
+    border: 2px solid color-mix(in srgb, var(--on-primary) 45%, transparent);
+    border-top-color: var(--on-primary);
+    border-radius: 50%;
+    animation: scanbar-turn 0.8s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .src-scan.scanning::before { animation: none; }
+}
+
+.src-edit input,
+.src-edit select {
+    font-family: var(--sans);
+    font-size: 14px;
+    padding: 7px 10px;
+    min-height: 36px;
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-md);
+    background: var(--surface-card);
+    color: var(--ink);
+}
+
+.src-del:hover {
+    border-color: var(--accent-red);
+    color: var(--accent-red);
+}
+
+.src-add {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-sm);
+    margin-top: var(--s-md);
+}
+
+.src-add-title {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--mute);
+    margin: 0;
+}
+
+.src-add-row {
+    display: flex;
+    gap: var(--s-sm);
+}
+
+.src-add select {
+    flex: none;
+}
+
+.src-add input[type="text"] {
+    flex: 1;
+    min-width: 0;
+}
+
+.src-add input,
+.src-add select {
+    font-family: var(--sans);
+    font-size: 14px;
+    padding: 8px 10px;
+    min-height: 38px;
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-md);
+    background: var(--surface-card);
+    color: var(--ink);
+}
+
+.src-add button {
+    flex: none;
+    align-self: stretch;   /* sits inline on the fields row, matching the inputs' height */
+}
+
+.topbar,
+.scrim {
+    display: none;
+}
+
+/* The sidebar folds into a slide-out sheet with a burger below 640px, not
+   768px: on a tablet and in a narrow desktop window the panel (240px) fits
+   comfortably next to the catalogue, and there's no need to hide it behind a
+   burger there. */
+@media (max-width: 768px) {
+    /* The bar is dark, like the panel: the logo arrives with its own black
+       background, and on a cream bar it would be a black rectangle. The frame
+       is dark, the content cream — that way it reads as intent, not a patch. */
+    .topbar {
+        display: flex;
+        align-items: center;
+        gap: var(--s-md);
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        height: 56px;
+        padding: 0 var(--s-md);
+        background: var(--panel);
+        border-bottom: 1px solid var(--panel-line);
+    }
+
+    /* The lockup is absolutely centred in the bar so it stays dead-centre
+       regardless of the burger's width; it can't crowd or overlap the burger. */
+    .logo-sm {
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0;
+    }
+
+    /* 1:1 square box; object-fit keeps the globe undistorted inside it. */
+    .topbar-mark {
+        width: 28px;
+        height: 28px;
+        object-fit: contain;
+        display: block;
+    }
+
+    .topbar-word {
+        width: auto;
+        height: 14px;
+        display: block;
+    }
+
+    /* Page actions on the right of the bar (Search, Filter). */
+    .topbar-actions {
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        gap: 2px;
+    }
+
+    .tnav-btn {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        border: 0;
+        background: none;
+        border-radius: var(--r-sm);
+        color: var(--panel-bright);
+        cursor: pointer;
+    }
+
+    .tnav-btn svg,
+    .tnav-btn .ic {
+        width: 20px;
+        height: 20px;
+        color: var(--panel-bright);
+    }
+
+    .tnav-btn:hover {
+        background: #131727;
+    }
+
+    .tnav-btn.on {
+        color: var(--primary);
+    }
+
+    .tnav-btn[aria-expanded="true"] {
+        background: #131727;
+    }
+
+    /* Active-filter count badge on the top-bar Filter button. */
+    .tnav-btn .fbadge {
+        position: absolute;
+        top: 3px;
+        right: 3px;
+        min-width: 15px;
+        height: 15px;
+        padding: 0 3px;
+        border-radius: 8px;
+        background: var(--primary);
+        color: #23251d;
+        font-size: 10px;
+        font-weight: 700;
+        line-height: 15px;
+        text-align: center;
+    }
+
+    .burger {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        margin-left: -8px;
+        border-radius: var(--r-sm);
+        cursor: pointer;
+    }
+
+    .burger svg {
+        width: 20px;
+        height: 20px;
+        fill: none;
+        stroke: var(--panel-bright);
+        stroke-width: 1.6;
+        stroke-linecap: round;
+    }
+
+    .burger:hover {
+        background: #131727;
+    }
+
+    .navt:focus-visible + .topbar .burger {
+        outline: 2px solid var(--accent-blue);
+        outline-offset: 2px;
+    }
+
+    .side {
+        transform: translateX(-100%);
+        transition: transform 0.18s ease-out;
+        /* Above the sticky toolbar (.stickyhead, z-index 50), which is opaque and
+           would otherwise render on top of the open drawer. */
+        z-index: 60;
+        width: min(300px, 86vw);
+    }
+
+    /* The right-edge shadow only when the drawer is open. Off-screen (closed) its
+       24px spread bled onto the content's left edge as a dirty grey strip. */
+    .navt:checked ~ .side {
+        transform: none;
+        box-shadow: 4px 0 24px rgba(0, 0, 0, 0.45);
+    }
+
+    /* No background scroll while the drawer is open (the drawer scrolls its own
+       list). Locks the root so the catalogue behind it stays put. */
+    html:has(.navt:checked) {
+        overflow: hidden;
+    }
+
+    /* The dimming backdrop must also sit above the toolbar (50) — below the drawer
+       (60), above everything else — so the whole screen dims, not just the grid.
+       Scoped by ".navt:checked ~ .scrim" to the body-level drawer scrim only; the
+       filter sheet's #fscrim lives inside <main> and is untouched. */
+    .navt:checked ~ .scrim {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 59;
+        background: rgba(35, 37, 29, 0.4);
+    }
+
+    /* In the slid-out panel its own yellow button would be the second on
+       screen — the kit allows one. Here its role is played by the button in
+       the top bar. */
+    .side-cta {
+        display: none;
+    }
+
+    /* And the logo in the panel is redundant too: it already sits in the bar right above it. */
+    .side > .logo {
+        display: none;
+    }
+
+    .side {
+        padding-top: var(--s-xl);
+    }
+
+    .main {
+        margin-inline-start: 0;
+        padding: var(--s-lg) var(--s-lg) 64px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .side {
+        transition: none;
+    }
+}
+
+/* --- search ---------------------------------------------------------------
+   the kit's text-input: a white card, a hair-thin olive border, 6px. On focus
+   the border turns blue and thickens — this is described in the kit as
+   text-input-focused. */
+
+/* Sticky header: it stays put while scrolling, cards pass under it with no
+   visible line. Negative margins pull the background across the full content
+   width, overlapping .main's padding; the inner padding restores alignment to
+   the grid. */
+.stickyhead {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--canvas);
+    margin: calc(-1 * var(--s-xl)) calc(-1 * var(--s-xl)) var(--s-lg);
+    padding: var(--s-lg) var(--s-xl);
+    /* A full-width line between the top row and the content (edge-to-edge via
+       .stickyhead's negative margins). */
+    border-bottom: 1px solid var(--line);
+}
+
+/* On a phone .main's padding is smaller (s-lg, not s-xl). Pulling the header
+   out by the full -s-xl spilled 8px past the edge and the whole page shifted
+   sideways. We bring it in line with .main's padding. IMPORTANT: after the
+   base rule above — otherwise it would be overridden by order. */
+@media (max-width: 768px) {
+    .stickyhead {
+        margin-left: calc(-1 * var(--s-lg));
+        margin-right: calc(-1 * var(--s-lg));
+        padding-left: var(--s-lg);
+        padding-right: var(--s-lg);
+    }
+}
+
+/* The header row in three parts: equal spacers at the edges, search with
+   "Find" in the middle, "Filters" and size in the right spacer. All controls
+   the same height and in one style. */
+.toolbar {
+    display: flex;
+    align-items: center;
+    gap: var(--s-md);
+    /* The corner avatar is gone (the account is now at the bottom of the
+       panel) — no need to reserve space on the right anymore. */
+}
+
+/* The left spacer equals the right — search sits at the centre of the program. */
+/* The centring spacer is gone: because of it the right column shrank below
+   its content, and "Find" overlapped "Filters". Search takes the row, the
+   actions sit on the right at their own size — with no overlap at any width. */
+.toolbar-left {
+    display: none;
+}
+
+.toolbar-right {
+    position: relative;   /* anchor for the dropdown sheet */
+    flex: 0 0 auto;       /* sized to content, doesn't shrink — doesn't crowd search */
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--s-md);
+}
+
+/* Search with "Find" — takes the free width. On a phone it goes full width. */
+.searchform {
+    flex: 1 1 auto;
+    display: flex;
+    gap: var(--s-sm);
+    min-width: 0;
+}
+
+/* Input wrapper: an anchor for the hint. It stretches — the field fills it up
+   to the "Find" button, with no empty gap between them. */
+.searchbox {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+}
+
+/* All controls in the row — the same height and in one button style. */
+.toolbar .searchform input,
+.toolbar .filters-btn,
+.toolbar .sizectl {
+    min-height: 44px;
+    box-sizing: border-box;
+}
+
+.searchform input {
+    width: 100%;   /* the .searchbox wrapper isn't flex — we stretch the field with an explicit width */
+    box-sizing: border-box;
+    min-width: 0;
+    font-family: var(--sans);
+    font-size: 16px;   /* smaller — and Safari on phones zooms the page */
+    padding: 9px 12px;
+    padding-inline-end: 42px;   /* room for the search icon inside the field */
+    min-height: 40px;
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-md);
+    background: var(--surface-card);
+    color: var(--ink);
+}
+
+.searchform input::placeholder {
+    color: var(--mute);
+}
+
+.searchform input:focus {
+    outline: none;
+    border: 2px solid var(--accent-blue);
+    padding: 8px 11px;   /* the border grew 1px thicker — the padding shrinks by the same */
+    padding-inline-end: 41px;
+    box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+/* Search submit button — a magnifier icon inside the field, at the end of the
+   line (in rtl — at the start). Enter submits the form without it; the button
+   is for those who click. */
+.search-go {
+    position: absolute;
+    inset-inline-end: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border: 0;
+    background: transparent;
+    border-radius: var(--r-sm);
+    color: var(--mute);
+    cursor: pointer;
+}
+
+.search-go:hover {
+    color: var(--ink);
+    background: var(--surface-soft);
+}
+
+.search-go .ic {
+    width: 17px;
+    height: 17px;
+}
+
+a:focus-visible,
+button:focus-visible,
+label:focus-visible,
+summary:focus-visible {
+    outline: 2px solid var(--accent-blue);
+    outline-offset: 2px;
+}
+
+.hint {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--mute);
+    margin: var(--s-md) 0 0;
+}
+
+/* the kit's button-secondary: a soft cream-grey fill, no yellow. */
+.btn-secondary {
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.5;
+    padding: 9px 16px;
+    min-height: 40px;
+    white-space: nowrap;
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-md);
+    background: var(--surface-soft);
+    color: var(--ink);
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.btn-secondary:hover {
+    background: var(--surface-card);
+}
+
+/* A disabled secondary button (e.g. "Remove photo" while no photo is
+   uploaded): muted, a not-allowed cursor, no hover response. */
+.btn-secondary:disabled {
+    opacity: 0.5;
+    color: var(--mute);
+    cursor: not-allowed;
+}
+
+.btn-secondary:disabled:hover {
+    background: var(--surface-soft);
+}
+
+/* --- hint bar --------------------------------------------------------------
+   the kit's banner-tip: soft pastel, dark text, 6px. In the kit such bars
+   live only inside documentation — here it's exactly the same case: an
+   explanation along the way, not decoration. */
+
+.banner {
+    display: flex;
+    align-items: center;
+    gap: var(--s-lg);
+    flex-wrap: wrap;
+    padding: var(--s-lg) 20px;
+    border-radius: var(--r-md);
+    color: var(--ink);
+    font-size: 15px;
+    line-height: 1.5;
+    margin-bottom: var(--s-xl);
+}
+
+.banner > div {
+    flex: 1;
+    min-width: 220px;
+}
+
+.banner b {
+    font-weight: 600;
+}
+
+.banner-blue {
+    background: var(--accent-blue-soft);
+}
+
+.banner-green {
+    background: var(--accent-green-soft);
+}
+
+.banner-red {
+    background: var(--accent-red-soft);
+}
+
+/* --- personal-source scan bar ----------------------------------------------
+   Lives above the grid while the background collection runs. On top a row
+   (spinner + text + actions), below a thin progress track with a yellow
+   fill. */
+.scanbar {
+    margin-bottom: var(--s-xl);
+    padding: 12px 16px 0;
+    background: var(--accent-blue-soft);
+    border-radius: var(--r-md);
+    overflow: hidden;
+}
+
+.scanbar[data-state="done"] {
+    background: var(--accent-green-soft);
+}
+
+.scanbar[data-state="error"] {
+    background: var(--accent-red-soft);
+}
+
+.scanbar-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.scanbar-text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    padding-bottom: 12px;
+}
+
+.scanbar-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.scanbar-sub {
+    font-size: 13px;
+    color: var(--mute);
+}
+
+/* Spinner — only while collection runs. Respects "reduce motion". */
+.scanbar-spin {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    border: 2px solid color-mix(in srgb, var(--ink) 22%, transparent);
+    border-top-color: var(--ink);
+    border-radius: 50%;
+    animation: scanbar-turn 0.8s linear infinite;
+}
+
+@keyframes scanbar-turn {
+    to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .scanbar-spin { animation: none; }
+}
+
+.scanbar-actions {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-bottom: 12px;
+}
+
+.scanbar-show {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+    text-decoration: underline;
+}
+
+.scanbar-x {
+    border: 0;
+    background: transparent;
+    font-size: 22px;
+    line-height: 1;
+    color: var(--mute);
+    cursor: pointer;
+    padding: 0 4px;
+}
+
+.scanbar-x:hover {
+    color: var(--ink);
+}
+
+/* Track spans the full width of the bar, flush with its bottom. */
+.scanbar-track {
+    height: 4px;
+    margin: 0 -16px;
+    background: color-mix(in srgb, var(--ink) 12%, transparent);
+}
+
+.scanbar-fill {
+    height: 100%;
+    width: 0;
+    background: var(--primary);
+    transition: width 0.4s ease;
+}
+
+.scanbar[data-state="done"] .scanbar-fill {
+    background: var(--accent-green);
+}
+
+.scanbar[data-state="error"] .scanbar-fill {
+    background: var(--accent-red);
+}
+
+/* --- filters ---------------------------------------------------------------
+   the kit's pill-tab: a transparent pill, and the selected one flips to dark.
+   We don't paint with colour — the kit builds selection from fill. */
+
+.filters {
+    display: flex;
+    gap: var(--s-xs);
+    flex-wrap: wrap;
+    margin-bottom: var(--s-sm);
+}
+
+.filter {
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1;
+    padding: 7px 12px;
+    border: 1px solid var(--hairline-soft);
+    border-radius: var(--r-full);
+    text-decoration: none;
+    color: var(--body-ink);
+    background: transparent;
+    white-space: nowrap;
+}
+
+.filter:hover {
+    background: var(--surface-card);
+    border-color: var(--hairline);
+    color: var(--ink);
+}
+
+.filter[aria-current="true"] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--on-ink);
+}
+
+.filter b {
+    font-weight: 500;
+    color: var(--mute);
+    margin-left: 4px;
+}
+
+.filter[aria-current="true"] b {
+    color: var(--on-ink);
+    opacity: 0.65;
+}
+
+/* Filter chips on the dark panel. The kit's treatment is kept: the selected
+   one flips — only the other way, light on dark. */
+
+.side .fmore summary {
+    color: var(--panel-text);
+    border-bottom-color: var(--panel-line);
+}
+
+.side .fmore summary:hover {
+    color: var(--panel-bright);
+}
+
+.side .fmore summary::before {
+    color: #7d7a68;
+}
+
+.side .fclear {
+    color: #7d7a68;
+}
+
+.side .fclear a {
+    color: var(--primary);
+}
+
+/* --- grid --- */
+
+/* How many cards per row — the user decides with the knob above the grid.
+   We compute the width for the wanted number of columns, but don't let a card
+   get narrower than 140px: on a phone "eight per row" would turn into eight
+   threads. auto-fill fills in as many as fit — so on a narrow screen the row
+   shortens by itself, with no separate rules. */
+/* --cols is a number so it can be animated smoothly: the size knob changes
+   it, and the grid rebuilds not in a jump but over a fraction of a second. */
+@property --cols {
+    syntax: "<number>";
+    inherits: true;
+    initial-value: 4;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fill,
+        minmax(max(140px, calc((100% - (var(--cols) - 1) * var(--s-lg)) / var(--cols))), 1fr)
+    );
+    gap: var(--s-lg);   /* 16px — the kit's grid step */
+    padding-bottom: 48px;
+    /* Smooth and gentle: the cards don't "jump" but calmly spread apart/pull
+       together. A curve with soft easing at the end — nicer than a plain
+       ease. */
+    transition: --cols 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .grid {
+        transition: none;
+    }
+}
+
+/* --- size knob ------------------------------------------------------------
+   Changes the view instantly, no reload, and is remembered on this device.
+   Without scripts the default value stays — the grid still works. */
+
+/* "Size" is also a button: the same border, background and radius as "Find"
+   and "Filters". The slider and label live inside. */
+.sizectl {
+    display: flex;
+    align-items: center;
+    gap: var(--s-sm);
+    flex: none;
+    padding: 0 14px;
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-md);
+    background: var(--surface-card);
+}
+
+/* Icons at the slider's ends: one card (larger) on the left, a grid of small ones on the right. */
+.sizectl-ic {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    color: var(--mute);
+}
+
+.sizectl-few svg {
+    width: 13px;
+    height: 13px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+}
+
+.sizectl-many svg {
+    width: 15px;
+    height: 15px;
+    fill: currentColor;
+    stroke: none;
+}
+
+.sizectl input[type="range"] {
+    width: 96px;
+    accent-color: var(--primary);
+}
+
+/* On a phone there's only room for one card across, so the grid is a single
+   full-width column and the size slider is hidden — it's a desktop/tablet knob.
+   Placed after .grid and .sizectl so it wins on source order (media queries
+   don't add specificity). */
+@media (max-width: 768px) {
+    .grid {
+        grid-template-columns: 1fr;
+    }
+    .sizectl {
+        display: none;
+    }
+}
+
+/* the kit's product-card: a white card on the cream canvas, a hair-thin olive
+   border, 6px. No shadows — the kit forbids them outright; depth here comes
+   from the contrast of white against cream, not an underlaid shadow. */
+.card {
+    position: relative;   /* anchor for the stretched link and its own buttons */
+    background: var(--surface-card);
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-md);
+    overflow: hidden;
+    text-decoration: none;
+    display: flex;
+    flex-direction: column;
+    /* Gently: the border and the zone/folder colour flow smoothly, the grab
+       calmly dims. A curve with soft easing — nicer than a plain ease. */
+    transition:
+        border-color 0.3s ease,
+        opacity 0.25s ease,
+        transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.card:hover {
+    border-color: var(--ink);
+}
+
+/* The zone (shared/private) is shown by the lock/globe icon in the footer —
+   no need to also colour the whole card border: a row of uniformly
+   green/amber boxes read like a dashboard, not a catalogue. Every border is
+   calm, hair-thin. */
+.card[data-zone="common"]:hover { border-color: #177a5a; }
+.card[data-zone="private"]:hover { border-color: #a06f00; }
+
+/* When Tab-focus scrolls a card (or one of its controls) into view, keep it
+   clear of the sticky search/filter header instead of tucked under it. (2.4.11) */
+.grid .card,
+.grid .card a,
+.grid .card button {
+    scroll-margin-top: 6rem;
+}
+
+/* While a card is dragged — it shrinks a bit: you can see it's been "grabbed". */
+.card.dragging {
+    opacity: 0.6;
+    transform: scale(0.97);
+}
+
+/* While a card is dragged: the other tiles dim (clear that move mode is on),
+   and the folders area lights up with a glow — you can see where to drop. */
+html.card-dragging .grid .card:not(.dragging) {
+    opacity: 0.35;
+    transition: opacity 0.15s ease;
+}
+
+html.card-dragging .cat-list {
+    border-radius: var(--r-md);
+    animation: cat-drop-glow 1.3s ease-in-out infinite;
+}
+
+html.card-dragging .side-folders-head {
+    color: var(--primary);
+}
+
+@keyframes cat-drop-glow {
+    0%, 100% { box-shadow: 0 0 0 2px var(--primary), 0 0 10px -4px var(--primary); }
+    50%      { box-shadow: 0 0 0 2px var(--primary), 0 0 22px 0 var(--primary); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html.card-dragging .cat-list {
+        animation: none;
+        box-shadow: 0 0 0 2px var(--primary);
+    }
+}
+
+/* A card was placed in a folder — a gentle response: it grows a touch and
+   settles, the icon and colour have time to flow smoothly. */
+@keyframes card-filed {
+    0%   { transform: scale(1); }
+    35%  { transform: scale(1.045); }
+    100% { transform: scale(1); }
+}
+
+.card.filed {
+    animation: card-filed 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .card.filed { animation: none; }
+}
+
+/* "New": the card was added by a recent scan and not yet opened. Marked by a
+   badge in the corner; the border, meanwhile, is governed by the zone
+   (public/private). */
+/* "New" marker: a small filled dot next to the card name — unobtrusive, and (unlike
+   the old centred footer pill) it never collides with the purpose tag or the footer
+   buttons on a narrow/mobile card. The help legend uses the same class. */
+.card-new-dot {
+    display: inline-block;
+    flex: none;
+    width: 7px;
+    height: 7px;
+    margin-right: 6px;
+    border-radius: 50%;
+    background: var(--primary);
+    vertical-align: 1px;
+}
+
+/* A card just inserted during a scan — fades in gently. */
+@keyframes card-appear {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: none; }
+}
+
+.card.just-added {
+    animation: card-appear 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .card.just-added { animation: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .card {
+        transition: none;
+    }
+}
+
+/* Stretched link: covers the card and leads to its page. Its own buttons
+   (copy) sit higher in z-index and intercept the click on themselves. */
+.card-link {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    text-decoration: none;
+}
+
+/* The card's top corners over the preview: on the left — zone/ownership, on
+   the right — favourites. The row itself doesn't catch clicks (they pass to
+   the card), only the buttons do — so a click on the preview between them
+   opens the card. */
+.card-corners {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 3;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 8px;
+    pointer-events: none;
+}
+
+.card-corners > * {
+    pointer-events: auto;
+}
+
+.thumb {
+    aspect-ratio: 16 / 10;
+    background: var(--surface-card);
+    border-bottom: 1px solid var(--hairline-soft);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+}
+
+/* Skills have no preview. We show the identifier itself — it is their face. */
+/* Placeholder chip without a preview: it used to hold a 16:10 ratio and
+   wasted half the card. Now it's sized to content — the card got shorter. */
+.thumb-text {
+    background: var(--surface-doc);
+    border-bottom: 1px solid var(--hairline-soft);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: var(--s-md) var(--s-lg);
+    overflow: hidden;
+}
+
+/* The card's content scales together with the grid (--card-scale from the
+   size slider): smaller tiles — smaller font/spacing too, not just narrower.
+   Smoothly. But the TEXT has a readable floor (max(floor, …)): with small
+   tiles the spacing still shrinks, but the letters don't fall below the
+   threshold and don't get smaller than the footer (11px) — otherwise the
+   card title ended up smaller than the date beneath it. */
+.thumb-text span {
+    font-family: var(--sans);
+    font-size: max(13px, calc(16px * var(--card-scale, 1)));
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    text-align: center;
+    word-break: break-word;
+    line-height: 1.25;
+    transition: font-size 0.22s ease;
+}
+
+.card-body {
+    padding: calc(var(--s-lg) * var(--card-scale, 1));
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--s-sm) * var(--card-scale, 1));
+    flex: 1;
+    transition: padding 0.22s ease;
+}
+
+/* the kit's heading-sm-mixed: 18px/600. The name is set in monospace
+   deliberately — it's a Git identifier, not an article title. */
+.card-name {
+    font-family: var(--mono);
+    font-size: max(13px, calc(14px * var(--card-scale, 1)));
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    word-break: break-all;
+    transition: font-size 0.22s ease;
+}
+
+.card-owner {
+    color: var(--mute);  /* was --stone (~4.4:1) — --mute passes AA */
+    font-weight: 400;
+}
+
+.card-sum {
+    font-size: max(12px, calc(13px * var(--card-scale, 1)));
+    color: var(--muted);
+    line-height: 1.45;
+    margin: 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    transition: font-size 0.22s ease;
+}
+
+/* The card footer. Separated by a line. Compact: a coloured purpose icon on
+   the left, the date and a "copy" button on the right. The icon and date
+   colour follow the section (--pur-color), so the section reads at a glance
+   even in a narrow card. */
+.card-foot {
+    --pur-color: var(--muted);
+    /* Row: folder on the left, date, "copy" on the right. The line above the
+       footer spans the full width of the card (edge-to-edge): we pull the
+       footer out past the body's padding with negative margins and restore the
+       inner padding. Relative so the centred "new" badge positions against it. */
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: auto;
+    /* The negative margin matches the (scalable) body padding so the line runs
+       exactly edge to edge at any tile size. */
+    margin-inline: calc(-1 * var(--s-lg) * var(--card-scale, 1));
+    padding: 10px calc(var(--s-lg) * var(--card-scale, 1)) 0;
+    border-top: 1px solid var(--line);
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    min-width: 0;
+}
+
+/* Actions on the right: favourites and "copy", with a separator between them. */
+.foot-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: none;
+}
+
+/* A thin vertical separator between footer elements. */
+.foot-sep {
+    width: 1px;
+    height: 14px;
+    background: var(--line-strong, #d7d8cf);
+    flex: none;
+}
+
+/* Favourites star. Grey outline — not favourited, gold fill — favourited. */
+.fav-form {
+    margin: 0;
+    display: flex;
+}
+
+.fav-btn {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-sm);
+    background: var(--surface-card);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    cursor: pointer;
+    color: var(--muted);
+    transition: border-color 0.12s, color 0.12s;
+}
+
+.fav-btn svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.4;
+    stroke-linejoin: round;
+}
+
+.fav-btn:hover {
+    color: #d99a00;
+    border-color: var(--ink);
+}
+
+.fav-btn.on {
+    color: #b87700;
+}
+
+/* Bright brand gold fill, but ringed with a darker gold so the star's edge
+   clears WCAG 1.4.11 (3:1) against the white card — the fill alone is ~1.7:1. */
+.fav-btn.on svg {
+    fill: #f7a501;
+    stroke: #8a5f00;
+    stroke-width: 1.6;
+}
+
+/* Delete a card — a small button in the footer, like "favourites". Red on
+   hover: the action is irreversible. */
+.del-form { margin: 0; }
+
+.del-btn {
+    position: relative;
+    z-index: 2;
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--faint);
+    cursor: pointer;
+}
+
+.del-btn svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.del-btn:hover { color: var(--accent-red); }
+
+/* The dangerous "Delete" button in the card-modal footer. */
+.art-del { margin: 0; }
+
+.btn-danger {
+    font: inherit;
+    padding: 8px 14px;
+    border-radius: var(--r-md);
+    border: 1px solid var(--accent-red);
+    background: none;
+    color: var(--accent-red);
+    cursor: pointer;
+}
+
+.btn-danger:hover { background: var(--accent-red-soft); }
+
+/* A "removed from favourites" chip: above the grid, closed with a button. */
+.removed-banner {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 0 16px;
+    padding: 12px 16px;
+    border-radius: var(--r-md);
+    background: var(--accent-red-soft);
+    color: var(--ink);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.removed-text { flex: 1; }
+
+.removed-dismiss {
+    flex: none;
+    font: inherit;
+    padding: 6px 12px;
+    border-radius: var(--r-md);
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+}
+
+[data-pur="security"]      { --pur-color: #c0392b; }
+[data-pur="accessibility"] { --pur-color: #2f6fb0; }
+[data-pur="performance"]   { --pur-color: #d98200; }
+[data-pur="testing"]       { --pur-color: #2e8b57; }
+[data-pur="research"]      { --pur-color: #7a4fb5; }
+[data-pur="code"]          { --pur-color: #2f7d8c; }
+[data-pur="automation"]    { --pur-color: #4a5bbf; }
+[data-pur="design"]        { --pur-color: #c2418f; }
+[data-pur="unknown"]       { --pur-color: #8a8672; }
+
+.pur {
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+}
+
+/* The category (folder) icon in the footer — in place of the purpose, if the
+   card is in a folder. The name tooltip — via title. Colour — like the
+   purpose/date. Above the card's stretched link (z-index), otherwise it
+   intercepts the hover and the tooltip doesn't pop up. */
+.cat-mark {
+    position: relative;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+    color: var(--pur-color);
+    transition: color 0.3s ease;
+}
+
+.cat-mark .cicon {
+    width: 16px;
+    height: 16px;
+    color: var(--pur-color);
+    transition: color 0.3s ease;
+}
+
+/* A personal folder on the card — the same icon but dimmer, to tell it apart
+   from a shared one. The collapsed counter of extra folders — "+N" in
+   monospace. */
+.cat-mark-mine {
+    opacity: 0.7;
+}
+
+.cat-more {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--muted);
+}
+
+/* Folders on the card page: a list with a "remove" cross + an add row. */
+.art-folders {
+    list-style: none;
+    margin: 0 0 var(--s-md);
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.art-folder {
+    display: flex;
+    align-items: center;
+    gap: var(--s-sm);
+    padding: 6px 8px;
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-sm);
+    background: var(--surface-card);
+}
+
+.art-folder-mine {
+    border-style: dashed;
+}
+
+.art-folder-ic {
+    display: inline-flex;
+    color: var(--mute);
+}
+
+.art-folder-ic .cicon {
+    width: 16px;
+    height: 16px;
+}
+
+.art-folder-name {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.art-folder-rm {
+    margin: 0;
+}
+
+.art-folder-add {
+    display: flex;
+    gap: var(--s-sm);
+    align-items: center;
+}
+
+.art-folder-add select {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 6px 8px;
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-sm);
+    background: var(--surface-card);
+    color: var(--body-ink);
+    font-family: var(--sans);
+    font-size: 13px;
+}
+
+/* The zone toggle on the left of the footer — a button. Lock (private, amber)
+   or globe (public, green). Above the stretched link: intercepts its own
+   click. */
+.zone-form {
+    margin: 0;
+    display: flex;
+    flex: none;
+}
+
+/* The same size and shape as the "copy source" button: a bordered square. The
+   icon colour keeps the zone's meaning (globe green / lock amber). */
+.zone-btn {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-sm);
+    /* Solid background: the button sits over the preview, a translucent one would be unreadable. */
+    background: var(--surface-card);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    cursor: pointer;
+    transition: border-color 0.12s, background 0.12s;
+}
+
+/* A non-owner doesn't toggle the zone — we show it as a marker, not pressable. */
+.zone-btn.zone-static {
+    cursor: default;
+}
+
+.zone-btn.zone-static:hover {
+    border-color: var(--line-strong);
+}
+
+.zone-btn svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.zone-btn:hover {
+    border-color: var(--ink);
+}
+
+/* We show exactly one icon for the current zone. */
+.zone-btn .i-globe,
+.zone-btn.zone-private .i-globe { display: none; }
+.zone-btn.zone-common .i-globe { display: inline; }
+.zone-btn .i-lock { display: none; }
+.zone-btn.zone-private .i-lock { display: inline; }
+
+.zone-btn.zone-common { color: var(--zone-common); }
+.zone-btn.zone-private { color: var(--zone-private); }
+
+/* In the footer (next to copy) the zone and favourite buttons must sit above the
+   stretched card-link so their clicks land, and drop the overlay shadow/solid fill
+   they needed over the preview — flat, to match the copy button in the same row. */
+.card-foot .zone-form,
+.card-foot .fav-form {
+    position: relative;
+    z-index: 2;
+    flex: none;
+    margin: 0;
+}
+.card-foot .zone-btn,
+.card-foot .fav-btn {
+    background: transparent;
+    box-shadow: none;
+}
+
+/* The purpose icon — coloured, by section. */
+.pur svg {
+    width: 16px;
+    height: 16px;
+    flex: none;
+    fill: none;
+    stroke: var(--pur-color);
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* For "design" the palette dots are filled — we paint the fill too in the section colour. */
+.pur svg [fill="currentColor"] {
+    fill: var(--pur-color);
+}
+
+/* Folder (icon + name) at the bottom left; if there are no folders — the
+   purpose. Takes the free width, pushing "copy" to the right edge. Below the
+   stretched link — a click in this area opens the card (the name is visible,
+   no tooltip needed). */
+.card-cat {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    flex: 1 1 auto;
+    color: var(--pur-color);
+    transition: color 0.3s ease;
+}
+
+.card-cat .cicon,
+.card-cat > svg {
+    width: 16px;
+    height: 16px;
+    flex: none;
+    color: var(--pur-color);
+}
+
+.card-cat.pur > svg {
+    stroke: var(--pur-color);
+}
+
+.card-cat.pur > svg [fill="currentColor"] {
+    fill: var(--pur-color);
+}
+
+.card-cat-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--charcoal);
+}
+
+/* The purpose chip when it's a filter link: above the stretched card-link in
+   z-index so its own click filters by purpose instead of opening the card. */
+.pur-link {
+    position: relative;
+    z-index: 2;
+    text-decoration: none;
+    cursor: pointer;
+    /* A real tap target: the clickable purpose chip was ~18px tall (fails WCAG 2.5.8
+       and awkward to tap on a phone). The extra height is centred so the footer row
+       doesn't grow. */
+    min-height: 24px;
+}
+
+.pur-link:hover .card-cat-name {
+    text-decoration: underline;
+}
+
+/* The update date — small, muted, to the left of "copy". */
+.when {
+    flex: none;
+    font-family: var(--sans);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    white-space: nowrap;
+    transition: color 0.3s ease;
+}
+
+/* Link-copy button. Above the stretched link in z-index — intercepts its own
+   click without opening the card. */
+/* The copy button — large and orange (the only action in the footer). Above
+   the stretched link in z-index — intercepts its own click. */
+.card-copy {
+    position: relative;
+    z-index: 2;
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 1px solid var(--line-strong);   /* grey border */
+    border-radius: var(--r-sm);
+    background: transparent;
+    color: var(--mute);   /* grey copy icon */
+    cursor: pointer;
+    transition: filter 0.12s, background 0.12s;
+}
+
+.card-copy:hover {
+    border-color: var(--ink);
+    color: var(--ink);
+}
+
+.card-copy svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.card-copy .i-ok {
+    display: none;
+}
+
+/* After copying — a green check for a moment. */
+.card-copy.ok {
+    border-color: var(--accent-green);
+    color: var(--accent-green);   /* a green check for a moment — "copied" */
+}
+
+.card-copy.ok .i-link {
+    display: none;
+}
+
+.card-copy.ok .i-ok {
+    display: block;
+}
+
+.why {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--faint);
+}
+
+/* --- tags: the border says where the tag came from --- */
+
+.tags {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+}
+
+.tag {
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 100px;
+    white-space: nowrap;
+    border: 1px solid var(--line-strong);
+    color: var(--muted);
+    background: var(--surface);
+}
+
+/* rule — solid border: derived unambiguously, always the same */
+.tag[data-src="derived"] {
+    border-style: solid;
+    color: var(--text);
+}
+
+/* model — dashed: it's a guess */
+.tag[data-src="ai"] {
+    border-style: dashed;
+}
+
+/* human — filled: the decision is made */
+.tag[data-src="manual"] {
+    background: var(--text);
+    border-color: var(--text);
+    color: var(--surface);
+}
+
+.tag em {
+    font-style: normal;
+    opacity: 0.5;
+    margin-left: 5px;
+}
+
+/* --- card page --- */
+
+.back {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+    text-decoration: none;
+    padding: 20px 0 0;
+}
+
+.back:hover {
+    color: var(--text);
+}
+
+.art {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    gap: 36px;
+    padding: 16px 0 64px;
+    align-items: start;
+}
+
+.art h1 {
+    font-family: var(--mono);
+    font-size: clamp(20px, 4vw, 30px);
+    font-weight: 600;
+    letter-spacing: -0.04em;
+    margin: 0 0 4px;
+    word-break: break-all;
+    line-height: 1.15;
+}
+
+.art h1 a {
+    text-decoration: none;
+}
+
+.art h1 a:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+.art-owner {
+    color: var(--faint);
+}
+
+.lede {
+    font-size: 17px;
+    line-height: 1.5;
+    margin: 14px 0 28px;
+}
+
+/* Three levels of description. Not tabs: read in sequence, each one deeper
+   than the last — so you can see where the summary ends and the technical
+   detail begins. */
+.level {
+    border-top: 1px solid var(--line);
+    padding: 18px 0;
+}
+
+.level h2 {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--faint);
+    margin: 0 0 8px;
+}
+
+.level p {
+    margin: 0;
+    color: var(--text);
+}
+
+/* The card's side block. It used to be called .side — and that name collided
+   with the navigation panel: the rule came later and won, so on EVERY page the
+   panel lost its screen anchoring, slid down by 74px and stretched the page to
+   its own height. The names are now separated.
+
+   74px was the height of the old sticky header, which no longer exists. */
+.art-side {
+    position: sticky;
+    top: var(--s-lg);
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-xl);
+}
+
+.preview {
+    background: var(--surface-card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+}
+
+.preview img {
+    display: block;
+    width: 100%;
+}
+
+.box h3 {
+    font-family: var(--sans);
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    margin: 0 0 var(--s-sm);
+}
+
+/* The final creation step: a card preview and the zone choice. */
+.done-card {
+    display: flex;
+    gap: var(--s-md);
+    align-items: center;
+}
+
+.done-thumb {
+    width: 72px;
+    height: 46px;
+    object-fit: cover;
+    border-radius: var(--r-sm);
+    border: 1px solid var(--hairline);
+    flex: none;
+}
+
+.done-card-body {
+    min-width: 0;
+}
+
+/* Heading for the visibility step: a clear "who can see this?" prompt. */
+.zone-q {
+    font-weight: 700;
+    color: var(--ink);
+    margin: var(--s-lg) 0 var(--s-sm);
+}
+
+/* Two tappable option cards, not tiny radios — the selected one is outlined. */
+.zone-opt {
+    display: flex;
+    gap: var(--s-sm);
+    align-items: flex-start;
+    padding: 14px 16px;
+    margin-top: var(--s-sm);
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-md);
+    font-size: 14px;
+    color: var(--body-ink);
+    cursor: pointer;
+    transition: border-color 0.12s, background 0.12s;
+}
+
+.zone-opt:first-of-type {
+    margin-top: 0;
+}
+
+.zone-opt:has(input:checked) {
+    border-color: var(--primary);
+    background: var(--surface-soft);
+}
+
+.zone-opt input {
+    margin-top: 3px;
+    accent-color: var(--primary);
+}
+
+.zone-opt b {
+    color: var(--ink);
+}
+
+/* --- toast: a brief confirmation banner (e.g. "added"), auto-dismissing ---- */
+.toast {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    transform: translateX(-50%) translateY(8px);
+    z-index: 200;
+    max-width: calc(100vw - 32px);
+    padding: 12px 18px;
+    border-radius: var(--r-md);
+    background: #23251d;
+    color: #fdf7ea;
+    font-size: 14px;
+    font-weight: 600;
+    box-shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.45);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+
+/* --- tool card in the modal ----------------------------------------------
+   The image on top, all the information below it in one column. */
+.art-image {
+    margin: 0 0 var(--s-lg);
+    border-radius: var(--r-lg);
+    overflow: hidden;
+    border: 1px solid var(--hairline);
+    background: var(--surface-doc);
+}
+
+.art-image img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.art-meta {
+    /* --pur-color is set by data-pur on .art-meta itself — the purpose colour
+       is the same as the card icon's. We don't set our own default here: it
+       would override data-pur (both on the same element, and it comes later)
+       and paint the icon grey. */
+    display: flex;
+    align-items: center;
+    gap: var(--s-sm);
+    flex-wrap: wrap;
+    font-size: 13px;
+    color: var(--body-ink);
+    margin: 0 0 var(--s-md);
+}
+
+.art-meta .zone {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-weight: 600;
+}
+
+.art-meta .zone svg {
+    width: 15px;
+    height: 15px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* Colour follows the icon: public green (globe), private amber (lock). */
+.art-meta .zone.zone-common { color: var(--zone-common); }
+.art-meta .zone.zone-private { color: var(--zone-private); }
+
+.art-meta .pur {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--pur-color);
+}
+
+.art-meta .pur svg {
+    width: 15px;
+    height: 15px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.art-meta-sep {
+    width: 1px;
+    height: 12px;
+    background: var(--line-strong);
+}
+
+/* --- card (modal): a clean, dense look -------------------------------------
+   A large description, "zone/type/purpose" chips, sections with a full-width
+   line and compact spacing (without the old huge voids). */
+.art-lede {
+    font-size: 16px;
+    line-height: 1.55;
+    color: var(--ink);
+    margin: 0 0 var(--s-md);
+}
+
+/* The raw text the extension grabbed, shown when there's no AI description yet.
+   Collapsed by default so it never dominates the card. */
+.art-captured {
+    margin: 0 0 var(--s-md);
+}
+.art-captured > summary {
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    list-style: revert;
+}
+.art-captured > summary:hover {
+    color: var(--ink);
+}
+.art-captured > pre {
+    margin: var(--s-sm) 0 0;
+    max-height: 220px;
+    overflow: auto;
+    padding: 10px 12px;
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--body-ink, var(--charcoal));
+    white-space: pre-wrap;
+    word-break: break-word;
+    background: var(--surface-sunken, rgba(0, 0, 0, 0.03));
+    border: 1px solid var(--line);
+    border-radius: var(--r-md, 8px);
+}
+
+/* The captured source link — wraps rather than blowing out the column width. */
+.art-link {
+    margin: 0;
+    word-break: break-all;
+}
+.art-link a {
+    font-family: var(--mono);
+    font-size: 12.5px;
+}
+
+.art-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-sm);
+    margin: 0;
+}
+
+.art-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border: 1px solid var(--hairline);
+    border-radius: 999px;
+    background: var(--surface-card);
+    color: var(--body-ink);
+}
+
+.art-chip svg {
+    width: 14px;
+    height: 14px;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.art-chip.zone-common { color: var(--zone-common); }
+.art-chip.zone-private { color: var(--zone-private); }
+.art-chip-pur { color: var(--pur-color); }
+.art-chip-pur svg [fill="currentColor"] { fill: currentColor; }
+/* On the card page the purpose chip is a filter link — no underline, and the
+   border picks up the purpose colour on hover to read as clickable. */
+a.art-chip-pur { text-decoration: none; cursor: pointer; }
+a.art-chip-pur:hover { border-color: currentColor; }
+
+/* Manual edit form on the card page. */
+.art-edit { display: flex; flex-direction: column; gap: 10px; }
+.art-edit textarea {
+    width: 100%;
+    font: inherit;
+    resize: vertical;
+}
+.art-edit-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 2px;
+}
+.art-edit-open { margin-top: 4px; }
+
+/* A footer button mid-action (Rescan): dimmed, non-clickable, with a small spinner
+   so the wait shows progress. */
+.btn-secondary.is-busy {
+    opacity: 0.8;
+    cursor: default;
+    pointer-events: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}
+.btn-secondary.is-busy::before {
+    content: "";
+    width: 12px;
+    height: 12px;
+    border: 2px solid currentColor;
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: rescan-spin 0.7s linear infinite;
+}
+/* Text that just arrived from a rescan: a short fade so the card updates in place
+   without the jolt of a reload. Barely noticeable, which is the point. */
+.art-fresh {
+    animation: art-fresh-in 0.28s ease-out;
+}
+@keyframes art-fresh-in {
+    from { opacity: 0.35; }
+    to   { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .art-fresh { animation: none; }
+}
+
+/* On mobile the footer button is icon-only — swap the icon for the spinner rather
+   than showing both, so the busy state reads at a glance. */
+.btn-secondary.is-busy .mf-ic {
+    display: none;
+}
+@keyframes rescan-spin { to { transform: rotate(360deg); } }
+
+/* Card section: a full-width line across the modal (−24 = body padding) + denser. */
+.art-sec {
+    border-top: 1px solid var(--line);
+    margin: var(--s-md) -24px 0;
+    padding: var(--s-md) 24px 0;
+}
+
+.art-sec h3 {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink);
+    margin: 0 0 var(--s-sm);
+}
+
+.art-sec > p {
+    margin: 0;
+    line-height: 1.55;
+}
+
+/* Chips beside the modal heading, on the right (see modal_head_extra). */
+.modal-head-side {
+    display: flex;
+    align-items: center;
+    gap: var(--s-sm);
+    flex: none;
+}
+
+.modal-head h1 {
+    min-width: 0;   /* let the heading shrink instead of pushing out the chips */
+}
+
+/* The card body in two columns: photo + description on the left, everything else on the right. */
+.art-cols {
+    display: flex;
+    gap: var(--s-xl);
+    align-items: flex-start;
+}
+
+.art-main,
+.art-side {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+/* In columns the section line runs the column width (not the whole modal). */
+.art-cols .art-sec {
+    margin-inline: 0;
+    padding-inline: 0;
+}
+
+/* The first section of the right column — without a top line (nothing above it). */
+.art-side > .art-sec:first-child {
+    border-top: 0;
+    margin-top: 0;
+    padding-top: 0;
+}
+
+/* Narrow screen — columns stacked; the line above the right part returns. */
+@media (max-width: 767px) {
+    .art-cols {
+        flex-direction: column;
+        gap: var(--s-sm);
+    }
+    .art-side > .art-sec:first-child {
+        border-top: 1px solid var(--line);
+        margin-top: var(--s-sm);
+        padding-top: var(--s-sm);
+    }
+    /* Tighter section rhythm so the stacked sections don't read as an endless,
+       over-divided scroll; the separator lines get a lighter tone too. */
+    .art-sec {
+        margin-top: var(--s-sm);
+        padding-top: var(--s-sm);
+        border-top-color: var(--hairline);
+    }
+    .art-main .art-sec:first-child {
+        margin-top: 0;
+        padding-top: 0;
+        border-top: 0;
+    }
+}
+
+@media (max-width: 640px) {
+    .modal-head {
+        flex-wrap: wrap;
+    }
+}
+
+/* Copy buttons in the card footer — green for a moment on success. */
+.art-copy.ok {
+    border-color: var(--accent-green);
+    color: var(--accent-green);
+}
+
+/* The card title in the modal header — a monospace identifier. */
+.modal-head .art-owner {
+    color: var(--stone);
+    font-weight: 400;
+}
+
+/* Selection list (language, etc.) — full-width rows, a check on the selected
+   one. A list, not pills: it grows downward for future languages, not by
+   wrapping. */
+.opt-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    max-width: 340px;
+}
+
+.opt-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-sm);
+    padding: 9px 12px;
+    margin-bottom: 6px;
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-sm);
+    background: var(--surface-card);
+    color: var(--body-ink);
+    font-size: 14px;
+    text-decoration: none;
+    transition: border-color 0.12s ease, background 0.12s ease, color 0.12s ease;
+}
+
+.opt-row:hover {
+    border-color: var(--ink);
+}
+
+.opt-row.on {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--on-ink);
+    font-weight: 600;
+}
+
+.opt-check {
+    width: 15px;
+    height: 15px;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* Theme-choice pills. The active one — like a selected filter (dark fill). */
+.theme-pills {
+    display: flex;
+    gap: var(--s-xs);
+    flex-wrap: wrap;
+}
+
+.theme-opt {
+    font-family: var(--sans);
+    cursor: pointer;
+}
+
+.theme-opt.on {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--on-ink);
+}
+
+/* Modal sections (settings, admin, add) — separated by WHITESPACE and a bold
+   heading, not a line on each: a stack of grey cards was a "dump", and a line
+   under each section turned into a picket fence of lines. A large top margin +
+   a strong heading clearly say "a new section has begun". */
+.modal-body .box {
+    border: 0;
+    border-radius: 0;
+    padding: var(--s-xxl) 0 0;
+    margin: 0;
+    background: none;
+}
+
+.modal-body .box:first-child {
+    padding-top: var(--s-sm);
+}
+
+.facts {
+    font-family: var(--mono);
+    font-size: 12px;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 6px 14px;
+    margin: 0;
+}
+
+.facts dt {
+    color: var(--faint);
+}
+
+.facts dd {
+    margin: 0;
+    word-break: break-all;
+}
+
+.legend {
+    font-family: var(--sans);
+    font-size: 12.5px;
+    color: var(--mute);
+    line-height: 1.55;
+    margin: 6px 0 0;
+}
+
+/* The command on the card — people came here to copy it, not read it. */
+.legend code {
+    color: var(--text);
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 1px 5px;
+    display: inline-block;
+    margin-top: 3px;
+    user-select: all;
+}
+
+.legend span {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 100px;
+    margin-right: 6px;
+    vertical-align: baseline;
+}
+
+.legend .l-derived {
+    border: 1px solid var(--text);
+}
+
+.legend .l-ai {
+    border: 1px dashed var(--line-strong);
+}
+
+.legend .l-manual {
+    background: var(--text);
+    border: 1px solid var(--text);
+}
+
+.banned {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--faint);
+    margin-top: 12px;
+}
+
+.banned s {
+    color: var(--muted);
+}
+
+.empty {
+    padding: var(--s-lg) 0 64px;
+    color: var(--muted);
+    max-width: 52ch;
+    line-height: 1.5;
+}
+
+.empty b {
+    font-family: var(--mono);
+    font-weight: 600;
+    color: var(--text);
+    display: block;
+    margin-bottom: 8px;
+}
+
+/* the kit's banner-tip-red: warnings — a soft red bar, not a dashed border.
+   In the kit this is the ready-made vocabulary for "caution", and there's no
+   point inventing our own. */
+.warn {
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--ink);
+    background: var(--accent-red-soft);
+    border-radius: var(--r-md);
+    padding: var(--s-md) var(--s-lg);
+}
+
+@media (max-width: 860px) {
+    .art {
+        grid-template-columns: 1fr;
+        gap: 24px;
+    }
+
+    .art-side {
+        position: static;
+        order: -1;
+    }
+
+    .counts {
+        width: 100%;
+        margin-left: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        transition: none !important;
+    }
+}
+
+/* --- recommendations --- */
+
+.verdict {
+    padding: 18px 0 6px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    gap: 14px;
+    align-items: baseline;
+    flex-wrap: wrap;
+}
+
+.verdict-title {
+    font-family: var(--mono);
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    margin: 0;
+    width: 100%;
+}
+
+.verdict-sub {
+    font-size: 13px;
+    color: var(--muted);
+    margin: 6px 0 0;
+    max-width: 68ch;
+}
+
+.conf,
+.basis {
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 3px 9px;
+    border-radius: 100px;
+    border: 1px solid var(--line-strong);
+    color: var(--muted);
+}
+
+/* Confidence — the only place where colour carries meaning, not decoration. */
+.conf[data-level="high"] {
+    border-color: var(--text);
+    color: var(--text);
+}
+
+.conf[data-level="low"] {
+    border-style: dashed;
+    color: var(--faint);
+}
+
+.sugg {
+    margin: 14px 0 0;
+    padding-left: 18px;
+    color: var(--muted);
+    font-size: 14px;
+    max-width: 68ch;
+}
+
+.sugg li {
+    margin-bottom: 4px;
+}
+
+.pick {
+    border-top: 1px solid var(--line);
+    padding: 22px 0;
+    max-width: 74ch;
+}
+
+.pick-rank {
+    font-family: var(--mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--faint);
+    margin-bottom: 8px;
+}
+
+.pick-best .pick-rank {
+    color: var(--text);
+}
+
+.pick h2 {
+    font-family: var(--mono);
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    margin: 0 0 10px;
+    word-break: break-all;
+}
+
+.pick h2 a {
+    text-decoration: none;
+}
+
+.pick h2 a:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+.pick-why {
+    margin: 0 0 10px;
+}
+
+.pick-lim {
+    margin: 0;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.pick-lim b {
+    font-weight: 600;
+    color: var(--text);
+}
+
+.chain,
+.nope {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 14px;
+    color: var(--muted);
+}
+
+.chain li,
+.nope li {
+    margin-bottom: 8px;
+}
+
+.chain a,
+.nope a {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--text);
+}
+
+.pick-no {
+    padding-bottom: 56px;
+}
+
+.navlink {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+    text-decoration: none;
+    border-bottom: 1px dotted var(--line-strong);
+}
+
+.navlink:hover {
+    color: var(--text);
+}
+
+/* --- source --- */
+
+.up-status {
+    font-family: var(--mono);
+    font-size: 12px;
+    margin: 0 0 10px;
+    padding: 5px 10px;
+    border-radius: var(--radius);
+    border: 1px solid var(--line-strong);
+    color: var(--muted);
+    display: inline-block;
+}
+
+/* The only state that requires action — and it's the one highlighted. */
+.up-status[data-st="update-available"] {
+    border-color: var(--text);
+    color: var(--text);
+    font-weight: 600;
+}
+
+/* You edited it — mustn't be touched. Dashed like guesses: here it's "caution" too. */
+.up-status[data-st="locally-modified"],
+.up-status[data-st="diverged"] {
+    border-style: dashed;
+}
+
+/* --- change feed --- */
+
+.page-h1 {
+    font-family: var(--mono);
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    margin: 0;
+}
+
+.feed {
+    list-style: none;
+    margin: 0;
+    padding: 0 0 56px;
+}
+
+.ev {
+    display: flex;
+    gap: 12px;
+    align-items: baseline;
+    padding: 11px 0;
+    border-top: 1px solid var(--line);
+}
+
+/* The mark carries meaning, so it's the only thing here distinguished by form. */
+.ev-mark {
+    font-family: var(--mono);
+    font-size: 13px;
+    width: 20px;
+    flex: none;
+    text-align: center;
+    color: var(--faint);
+}
+
+.ev-mark[data-k="added"] { color: var(--text); font-weight: 700; }
+.ev-mark[data-k="removed"] { color: var(--text); }
+.ev-mark[data-k="stale"] { color: var(--text); font-weight: 700; }
+
+.ev-body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    align-items: baseline;
+}
+
+.ev-title {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    word-break: break-all;
+}
+
+.ev-det {
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.ev-time {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--faint);
+    flex: none;
+    white-space: nowrap;
+}
+
+.thumb-text em {
+    font-family: var(--sans);
+    font-style: normal;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--mute);
+}
+
+.pur-big {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    /* The purpose colour — the same as the card icon's (data-pur sets
+       --pur-color). The icon and label in the section colour, as in the card
+       header. */
+    color: var(--pur-color, var(--body-ink));
+}
+
+.pur-big svg {
+    width: 14px;
+    height: 14px;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* The filled parts of the icon (palette dots) — also in the purpose colour. */
+.pur-big svg [fill="currentColor"] {
+    fill: var(--pur-color);
+}
+
+/* We show the unfilled as unfilled, not as a dash: a dash looks like an
+   error, and here there's simply no information. */
+.unk {
+    color: var(--faint);
+    font-style: italic;
+}
+
+/* --- adding -------------------------------------------------------------
+   One column: people come here from a phone, having seen a reel in the feed.
+   We keep the width readable, not stretched across the whole screen. */
+
+.add {
+    max-width: 640px;
+    margin: 0 auto;
+    padding-bottom: 60px;
+}
+
+/* the kit's display-lg: 24px, the heaviest real weight, tracking -0.6px.
+   The kit records weight 800 here, but IBM Plex Sans has no such weight. */
+.add h1 {
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.33;
+    letter-spacing: -0.6px;
+    color: var(--ink);
+    margin: 0 0 var(--s-sm);
+}
+
+.add-form {
+    margin-top: 24px;
+}
+
+/* The name field on the "what will be done" step — the only ordinary field. */
+.fld {
+    display: block;
+    margin-bottom: 16px;
+}
+
+.fld span {
+    display: block;
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--charcoal);
+    margin-bottom: 5px;
+}
+
+.fld input[type="text"],
+.fld input[type="email"],
+.fld input[type="password"],
+.fld input[type="url"],
+.fld select {
+    width: 100%;
+    box-sizing: border-box;
+    /* Same metrics as the custom dropdown (.dd-btn): 44px tall with 10px vertical
+       padding, so a text field and a language dropdown side by side line up top AND
+       bottom. */
+    min-height: 44px;
+    font-family: var(--sans);
+    font-size: 16px; /* under 16px — Safari on phones zooms the page */
+    padding: 10px 14px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text);
+}
+
+/* --- custom dropdown (replacing the native <select>) ----------------------- */
+
+.dd-native {
+    display: none;   /* the value still goes out with the form */
+}
+
+.dd {
+    position: relative;
+}
+
+/* The button — like an input field: same height, border, rounding. */
+.dd-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-sm);
+    width: 100%;
+    min-height: 44px;
+    box-sizing: border-box;
+    font-family: var(--sans);
+    font-size: 16px;
+    padding: 10px 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+    text-align: start;
+}
+
+.dd-btn:hover {
+    border-color: var(--ink);
+}
+
+.dd-btn:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 1px;
+    border-color: var(--accent-blue);
+}
+
+.dd-btn[aria-expanded="true"] {
+    border-color: var(--accent-blue);
+}
+
+.dd-btn:disabled {
+    opacity: 0.55;
+    cursor: default;
+}
+
+.dd-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.dd-caret {
+    width: 16px;
+    height: 16px;
+    flex: none;
+    color: var(--mute);
+    transition: transform 0.15s ease;
+}
+
+.dd-btn[aria-expanded="true"] .dd-caret {
+    transform: rotate(180deg);
+}
+
+/* The list — moved into body (position:fixed) so the modal's scroll doesn't
+   clip it. The script sets the width/position. */
+.dd-list {
+    position: fixed;
+    z-index: 200;
+    overflow-y: auto;
+    overflow-x: hidden;
+    max-width: calc(100vw - 24px);
+    padding: 4px;
+    background: var(--surface-card);
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-md);
+    box-shadow: 0 14px 34px -12px rgba(0, 0, 0, 0.4);
+}
+
+.dd-opt {
+    display: flex;
+    align-items: center;
+    gap: var(--s-sm);
+    padding: 9px 10px;
+    border-radius: var(--r-sm);
+    font-size: 14px;
+    color: var(--body-ink);
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.dd-opt.act {
+    background: var(--surface-soft);
+    color: var(--ink);
+}
+
+.dd-opt[aria-selected="true"] {
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.dd-opt[aria-selected="true"]::after {
+    content: "✓";
+    margin-inline-start: auto;
+    color: var(--primary);
+    font-weight: 700;
+}
+
+.dd-opt[aria-disabled="true"] {
+    color: var(--ash);
+    cursor: default;
+}
+
+/* Settings tabs: sections one at a time, to avoid scrolling through everything. */
+.settabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    margin: 0 0 var(--s-sm);
+    border-bottom: 1px solid var(--hairline-soft);
+}
+
+.settab {
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--mute);
+    background: none;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    padding: 8px 12px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.settab:hover {
+    color: var(--ink);
+}
+
+.settab.on {
+    color: var(--ink);
+    border-bottom-color: var(--primary);
+}
+
+/* The tab panel holds a steady height: without it an "empty" tab (e.g.
+   "Repositories" with one section) would squeeze the whole modal into a narrow
+   strip.
+
+   A TWO-column layout: fields used to stretch the full modal width (a port at
+   840px) and the sections ran in one long column — empty at the sides, long
+   downward. Now short sections sit side by side, large ones full width
+   (.box.wide). There are still no chips or lines under sections — only
+   whitespace and a bold heading (as decided in the taste pass). */
+.setpanel {
+    min-height: 360px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--s-xl) var(--s-xxl);
+    align-content: start;
+    /* Paired boxes take their natural height (e.g. 2FA next to the shorter
+       language select) instead of stretching to match the taller one. */
+    align-items: start;
+}
+
+/* The grid (gap) does the separating, not .box's top margin — we drop it here. */
+.setpanel > .box {
+    padding: 0;
+    margin: 0;
+}
+
+/* Beat the legacy ".modal-body .box:first-child" top padding (0,3,0): inside the
+   grid it only offsets whichever box happens to be first, pushing it ~8px below the
+   box beside it (e.g. Name under the language dropdown). Same specificity, later. */
+.setpanel > .box:first-child {
+    padding-top: 0;
+}
+
+/* Full-width section: lists, large forms, the avatar grid. */
+.setpanel > .box.wide {
+    grid-column: 1 / -1;
+}
+
+/* Browser-extension tab: numbered install steps with copy chips and a download CTA. */
+.ext-steps {
+    margin: 10px 0 0;
+    padding-left: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--ink);
+}
+.ext-steps li { padding-left: 4px; }
+.ext-step-text { display: block; margin-bottom: 6px; }
+.ext-dl { display: inline-flex; align-items: center; text-decoration: none; }
+.ext-copyrow { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ext-copyrow code {
+    font-family: var(--mono);
+    font-size: 13px;
+    padding: 5px 9px;
+    background: var(--surface-sunken, rgba(0, 0, 0, 0.04));
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm, 6px);
+    color: var(--ink);
+    word-break: break-all;
+}
+.ext-copy { flex: none; }
+
+/* Section messages (error/success) — also full width, above the section grid. */
+.setpanel > .warn,
+.setpanel > .set-on,
+.setpanel > .admin-ok,
+.setpanel > .auth-err {
+    grid-column: 1 / -1;
+    margin: 0;
+}
+
+/* Which build the server is running (Admin, under every tab). Muted footer line
+   — the value is monospace so the commit is easy to read off / compare. */
+.admin-build {
+    margin: var(--s-lg) 0 0;
+    padding-top: var(--s-md);
+    border-top: 1px solid var(--line);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: baseline;
+    font-size: 12px;
+    color: var(--mute);
+}
+.admin-build-k {
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-weight: 600;
+}
+.admin-build-v {
+    font-family: var(--mono);
+}
+
+/* Form fields in pairs: two short fields in a row, not two full width. Row
+   spacing is held by .fld's own margin, the columns are spread by gap. */
+.field-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 var(--s-md);
+}
+
+.field-grid > .fld.wide {
+    grid-column: 1 / -1;
+}
+
+/* Narrow screen — one column for both sections and fields. */
+@media (max-width: 720px) {
+    .setpanel {
+        grid-template-columns: 1fr;
+        gap: var(--s-xl) 0;
+    }
+    .field-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Profile photo: a preview circle + upload/remove buttons. */
+.avatar-edit {
+    display: flex;
+    flex-direction: column;   /* preview on top, buttons below it */
+    align-items: center;      /* preview and buttons centred */
+    gap: var(--s-md);
+    text-align: center;
+}
+
+.avatar-preview {
+    width: 72px;
+    height: 72px;
+    border-radius: var(--r-full);
+    overflow: hidden;
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--surface-soft);
+    border: 1px solid var(--hairline);
+}
+
+.avatar-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.avatar-initial {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--mute);
+}
+
+.avatar-form {
+    display: flex;
+    flex-direction: column;   /* "Remove photo" under "Upload photo" */
+    gap: var(--s-sm);
+    align-items: center;
+}
+
+/* label as the file-picker button — the input itself is hidden (.vh). */
+.avatar-form label.btn-secondary {
+    cursor: pointer;
+}
+
+/* Photo upload — on the left, the preset avatar set — to its right. On a
+   narrow screen the set wraps below the upload. */
+.avatar-layout {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--s-xl);
+    flex-wrap: wrap;
+}
+
+.avatar-layout .avatar-edit {
+    flex: 0 0 auto;
+}
+
+.avatar-layout .avatar-presets {
+    flex: 1 1 260px;
+    min-width: 220px;
+    margin-top: 0;   /* sits in a row with the upload — no top margin needed */
+}
+
+/* The preset avatar set — a grid of circles. Each is its own form (no JS), a
+   click submits the choice. The active one is outlined in the house colour. */
+.avatar-presets {
+    margin-top: var(--s-lg);
+}
+
+.avatar-grid {
+    display: grid;
+    /* No max-width: the grid takes the full width of the column to the right
+       of the upload — more circles fit (≈9 instead of 6), 17 avatars lay out in
+       two even rows, not three with empty space at the sides. */
+    grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
+    gap: var(--s-sm);
+    margin-top: 0;
+}
+
+/* The "pick an avatar" caption right against the grid — without extra top margin. */
+.avatar-presets .legend {
+    margin: 0 0 var(--s-sm);
+}
+
+.avatar-opt-form {
+    margin: 0;
+    display: block;
+}
+
+.avatar-opt {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    padding: 2px;
+    border: 2px solid transparent;
+    border-radius: var(--r-full);
+    background: var(--surface-soft);
+    cursor: pointer;
+    overflow: hidden;
+    transition: border-color 0.12s, transform 0.12s;
+}
+
+.avatar-opt img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: var(--r-full);
+    display: block;
+}
+
+.avatar-opt:hover {
+    border-color: var(--hairline);
+    transform: translateY(-1px);
+}
+
+.avatar-opt.on {
+    border-color: var(--primary);
+}
+
+.lang-select {
+    max-width: 260px;
+}
+
+/* --- one window for everything --------------------------------------------
+   A link, an image from the clipboard, a dropped file, just words. Different
+   devices can do different things, so there are three ways in, but one
+   window. */
+
+/* A receiver for a link/image/name — one field for all. On top an input row
+   with a link icon and a thin line (so the field reads as a field), below —
+   an image hint with an icon. A hovered file highlights the whole border. */
+.drop {
+    border: 1.5px dashed var(--line-strong);
+    border-radius: var(--r-lg);
+    background: var(--surface);
+    padding: var(--s-lg) var(--s-lg) var(--s-md);
+    transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+}
+
+.drop:focus-within {
+    border-style: solid;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 22%, transparent);
+}
+
+.drop.over {
+    border-style: solid;
+    border-color: var(--primary);
+    background: color-mix(in srgb, var(--primary) 8%, var(--surface));
+}
+
+.drop-field {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: var(--s-md);
+    border-bottom: 1px solid var(--hairline-soft);
+}
+
+.drop-field-ic {
+    display: flex;
+    flex: none;
+    color: var(--faint);
+}
+
+.drop-field-ic .ic { width: 18px; height: 18px; }
+
+.drop-in {
+    width: 100%;
+    min-width: 0;
+    font-family: var(--sans);
+    font-size: 16px; /* under 16px — Safari on phones zooms the page */
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+}
+
+.drop-in:focus { outline: none; }
+
+.drop-in::placeholder { color: var(--faint); }
+
+/* Image hint: icon + text. Larger than the previous small mono — the line is
+   actually read, not just scanned. */
+.drop-hint {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 12.5px;
+    color: var(--faint);
+    line-height: 1.6;
+    margin: var(--s-md) 0 0;
+}
+
+.drop-hint-ic {
+    display: flex;
+    flex: none;
+    margin-top: 1px;
+    color: var(--faint);
+}
+
+.drop-hint-ic .ic { width: 16px; height: 16px; }
+
+/* File selection — not a button but a word in the text: a fallback path, for
+   those whose image is in files, not the clipboard. */
+/* It used to be called .pick — but the recommendation block on the "what to
+   pick" page is called the same. Two different pieces under one name spoiled
+   each other. */
+.pick-file {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+}
+
+/* Our own display overrides the built-in hiding by the hidden attribute — the
+   file window stayed on screen when there was no file. The rule is general:
+   the same trap awaits any element with display in its rules. */
+[hidden] {
+    display: none !important;
+}
+
+.drop-file {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text);
+}
+
+.drop-file img {
+    width: 56px;
+    height: 42px;
+    object-fit: cover;
+    border-radius: 4px;
+    border: 1px solid var(--line);
+}
+
+.drop-file span {
+    flex: 1;
+    word-break: break-all;
+}
+
+.chip-x {
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 16px;
+    line-height: 1;
+    padding: 4px 9px;
+    cursor: pointer;
+}
+
+.chip-x:hover {
+    color: var(--text);
+    border-color: var(--line-strong);
+}
+
+/* The real file-picker field: hidden from sight but not from the keyboard,
+   nor from those who read the screen aloud. display:none would take it away
+   from them. */
+.vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* A wide button: on the add page there's exactly one action, and it should be
+   entirely under the finger. */
+.cta-wide {
+    width: 100%;
+    margin-top: var(--s-lg);
+}
+
+.note {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--faint);
+    margin: 10px 0 0;
+    line-height: 1.7;
+}
+
+.heard {
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 0;
+    color: var(--mute);
+}
+
+/* A retelling in Russian. Set more prominently than the original: if the clip
+   is in Hebrew, this is the line people will read, while the original remains
+   proof that we didn't make it up. */
+.gist {
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--ink);
+    margin: var(--s-sm) 0 0;
+}
+
+.notes {
+    list-style: none;
+    padding: 0;
+    margin: 16px 0;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--faint);
+    line-height: 1.9;
+}
+
+.notes li::before {
+    content: "· ";
+}
+
+.cands {
+    list-style: none;
+    padding: 0;
+    margin: 16px 0 0;
+}
+
+.cand {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    padding: 16px;
+    margin-bottom: 10px;
+}
+
+.cand-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px;
+    justify-content: space-between;
+}
+
+.cand-name {
+    font-family: var(--mono);
+    font-size: 14px;
+    color: var(--text);
+    text-decoration: none;
+    word-break: break-all;
+}
+
+.cand-name:hover { text-decoration: underline; }
+
+.cand-mark {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--faint);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 2px 8px;
+    white-space: nowrap;
+}
+
+/* The address was written directly — not the same as "seems found by search". */
+.cand-mark[data-exact="yes"] {
+    color: var(--text);
+    border-color: var(--line-strong);
+}
+
+.cand-stars {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+    margin: 8px 0 0;
+}
+
+.cand-desc {
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--muted);
+    margin: 6px 0 0;
+}
+
+.cand form { margin-top: 12px; }
+
+.files {
+    list-style: none;
+    padding: 0;
+    margin: 12px 0;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.9;
+}
+
+.refused-line {
+    font-size: 14px;
+    line-height: 1.7;
+    margin: 0 0 8px;
+}
+
+.hint form, form.hint { margin: 0 0 8px; }
+
+/* --- sign-in screen -------------------------------------------------------
+   Its own shell, no sidebar: until you sign in, there's no catalogue. The
+   logo's dark background fills the screen, a cream card in the centre — like
+   the framing of everything else in the program, only larger. */
+
+.auth-body {
+    min-height: 100vh;
+    min-height: 100dvh;   /* dvh — the honest height on mobile Safari; vh — a fallback */
+    margin: 0;
+    background: var(--panel);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--s-xl) var(--s-lg);
+}
+
+.auth-wrap {
+    width: 100%;
+    max-width: 380px;
+}
+
+.auth-logo {
+    display: block;
+    width: 200px;
+    max-width: 70%;
+    height: auto;
+    margin: 0 auto var(--s-xl);
+}
+
+.auth-card {
+    background: var(--surface-card);
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-lg);
+    padding: var(--s-xl);
+}
+
+.auth-card h1 {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.4px;
+    color: var(--ink);
+    margin: 0 0 var(--s-sm);
+}
+
+.auth-lede {
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--body-ink);
+    margin: 0 0 var(--s-lg);
+}
+
+.auth-card .fld input {
+    width: 100%;
+    font-family: var(--sans);
+    font-size: 16px;   /* smaller — and Safari on phones zooms on tap */
+    padding: 10px 12px;
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-md);
+    background: var(--surface-card);
+    color: var(--ink);
+}
+
+.auth-card .fld input:focus {
+    outline: none;
+    border: 2px solid var(--accent-blue);
+    padding: 9px 11px;
+    box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+.auth-card .cta-wide {
+    margin-top: var(--s-sm);
+}
+
+/* the kit's banner-tip-red: a rejection — a soft red bar, not bare red text. */
+.auth-err {
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--ink);
+    background: var(--accent-red-soft);
+    border-radius: var(--r-md);
+    padding: 10px 14px;
+    margin: 0 0 var(--s-lg);
+}
+
+.auth-note {
+    font-size: 12px;
+    color: var(--mute);
+    line-height: 1.6;
+    margin: var(--s-md) 0 0;
+}
+
+.auth-alt {
+    margin: var(--s-md) 0 0;
+    text-align: center;
+}
+
+.auth-link {
+    background: none;
+    border: 0;
+    color: var(--link-teal);
+    font-size: 13px;
+    cursor: pointer;
+    padding: 4px;
+}
+
+.auth-link:hover {
+    text-decoration: underline;
+}
+
+/* Language switcher on the door page — on the dark backdrop (--panel). The
+   links used to use the default colour (dark blue on dark, contrast ~2.4). */
+.auth-lang {
+    display: flex;
+    justify-content: center;
+    gap: var(--s-md);
+    margin-top: var(--s-xl);
+}
+
+.auth-lang-opt {
+    font-size: 13px;
+    color: var(--panel-text);
+    text-decoration: none;
+    padding: 4px 6px;
+    border-radius: var(--r-sm);
+}
+
+.auth-lang-opt:hover {
+    color: var(--panel-bright);
+}
+
+.auth-lang-opt.on {
+    color: var(--panel-bright);
+    font-weight: 600;
+}
+
+/* --- settings ------------------------------------------------------------- */
+
+.settings {
+    max-width: 560px;
+}
+
+.settings h1 {
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.4px;
+    color: var(--ink);
+    margin: 0 0 var(--s-lg);
+}
+
+.set-on {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--accent-green);
+    margin: 0 0 var(--s-sm);
+}
+
+.set-row {
+    display: flex;
+    gap: var(--s-sm);
+    flex-wrap: wrap;
+    margin-top: var(--s-md);
+}
+
+/* Two-step verification: "code from app" and "turn off verification" side by side
+   on one row (each wraps under the other only on a narrow width). */
+.twofa-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-md);
+    align-items: start;
+}
+.twofa-row .set-row {
+    flex: 1 1 240px;
+    margin-top: var(--s-sm);
+}
+
+/* Fields that save themselves (e.g. the name): a small green confirmation. */
+.autosave-note {
+    display: inline-block;
+    margin-top: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--zone-common);
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+.autosave-note.show { opacity: 1; }
+
+.set-row input {
+    flex: 1;
+    min-width: 140px;
+    font-family: var(--sans);
+    font-size: 16px;
+    padding: 8px 12px;
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-md);
+    background: var(--surface-card);
+    color: var(--ink);
+}
+
+/* QR code: a white square on the card, so the scanner reads it in any theme. */
+.qr {
+    width: 200px;
+    max-width: 100%;
+    margin: var(--s-lg) 0;
+    padding: 12px;
+    background: #fff;
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-md);
+}
+
+.qr svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.set-secret {
+    font-size: 13px;
+    color: var(--body-ink);
+    word-break: break-all;
+}
+
+.set-secret code {
+    background: var(--surface-soft);
+    padding: 2px 6px;
+    border-radius: var(--r-xs);
+    font-family: var(--mono);
+    user-select: all;
+}
+
+.set-confirm {
+    margin-top: var(--s-lg);
+}
+
+/* Recovery codes — large, monospace, to copy down without errors. */
+.codes-list {
+    list-style: none;
+    padding: var(--s-lg);
+    margin: var(--s-lg) 0;
+    background: var(--surface-doc);
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-md);
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--s-sm) var(--s-lg);
+    font-family: var(--mono);
+    font-size: 15px;
+    color: var(--ink);
+    user-select: all;
+}
+
+.side-user {
+    /* Bottom block: doesn't shrink and stays under the scrollable part, always
+       in view (account, icons, "collapse"). */
+    flex: none;
+    padding-top: var(--s-sm);
+}
+
+/* --- help ----------------------------------------------------------------- */
+
+/* Help is now tabs (like settings), not one continuous scroll — full modal
+   width, the width cap is removed. */
+
+.help h1 {
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.4px;
+    color: var(--ink);
+    margin: 0 0 var(--s-sm);
+}
+
+.help .lede {
+    margin-bottom: var(--s-lg);
+}
+
+/* A highlighted tip inside a help section: a soft chip with a line at the
+   start of the line (left in ltr, right in rtl). */
+.help-tip {
+    margin-top: var(--s-md);
+    padding: 10px 12px;
+    background: var(--accent-blue-soft);
+    border-inline-start: 3px solid var(--accent-blue);
+    border-radius: var(--r-sm);
+    line-height: 1.5;
+}
+
+.help .box h3 {
+    font-size: 17px;
+}
+
+/* Help — in several columns, to fill the modal width instead of stretching as
+   a narrow column (on tabs with one section half was empty). Content flows
+   between columns (~300px each: two on desktop, one on phone). The demo card,
+   list items and hint chips don't break apart, and a heading stays with its
+   text. */
+.help .setpanel {
+    display: block;
+    column-width: 300px;
+    column-gap: var(--s-xxl);
+    min-height: 0;
+}
+
+.help .setpanel > .box {
+    margin: 0 0 var(--s-lg);
+}
+
+.help .setpanel h3 {
+    break-after: avoid;
+}
+
+.help .card-guide,
+.help .help-legend li,
+.help-list li,
+.help .help-tip {
+    break-inside: avoid;
+}
+
+.help-list {
+    margin: var(--s-sm) 0 0;
+    padding-left: 1.2em;
+    line-height: 1.6;
+}
+
+.help-list li {
+    margin: 6px 0;
+}
+
+.help-list b {
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.help p {
+    line-height: 1.6;
+    margin: var(--s-sm) 0 0;
+}
+
+/* Demo card in help: looks like a real one, but isn't clickable. */
+.card-guide {
+    display: flex;
+    justify-content: center;
+    margin: var(--s-md) 0;
+}
+
+.guide-card {
+    width: 240px;
+    max-width: 100%;
+    pointer-events: none;   /* just to show, not to press */
+}
+
+/* Icon key: a sample icon on the left, the explanation on the right. */
+.help-legend {
+    list-style: none;
+    margin: var(--s-md) 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.help-legend li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    line-height: 1.5;
+}
+
+.help-legend b {
+    font-weight: 600;
+    color: var(--ink);
+}
+
+/* A sample column of one width — the explanations line up in an even column. */
+.lg-ic {
+    flex: none;
+    width: 72px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+/* Icons in the legend aren't pressable — they're samples. */
+.lg-ic .zone-btn,
+.lg-ic .fav-btn,
+.lg-ic .card-copy,
+.lg-badge {
+    pointer-events: none;
+}
+
+/* The badge in the legend — in normal flow, not in the card corner. */
+.lg-badge {
+    position: static;
+    transform: none;
+    border-radius: var(--r-sm);
+}
+
+/* Outside the card footer the purpose colour isn't set — we give the samples
+   their own (both the purpose icon and the date: on the card the date takes
+   the same purpose colour). */
+.lg-ic .pur {
+    --pur-color: var(--accent-blue);
+}
+
+.lg-ic .when {
+    color: var(--accent-blue);
+}
+
+.help code {
+    background: var(--surface-soft);
+    padding: 1px 5px;
+    border-radius: var(--r-xs);
+    font-family: var(--mono);
+    font-size: 0.9em;
+}
+
+.help-foot {
+    font-size: 14px;
+    color: var(--mute);
+    margin-top: var(--s-xl);
+}
+
+/* --- filters in the content header ---------------------------------------
+   They used to live in the sidebar: there they scrolled, and on a phone they
+   disappeared while scrolling. Now "Type" is pills right away, the rest is
+   behind a button in a sheet (dropping down on desktop, from the bottom on a
+   phone). */
+
+/* "Type" — a horizontal strip under the search row; on a narrow screen it
+   scrolls sideways. */
+.type-pills {
+    display: flex;
+    gap: var(--s-xs);
+    min-width: 0;
+    overflow-x: auto;
+    margin-top: var(--s-md);
+    padding-bottom: 2px;
+    scrollbar-width: none;
+}
+
+.type-pills::-webkit-scrollbar {
+    display: none;
+}
+
+.type-pills .filter {
+    flex: none;
+    white-space: nowrap;
+}
+
+/* The "Favourites" pill with a star. Selected — a gold star. */
+.filter-fav {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.filter-fav svg {
+    width: 13px;
+    height: 13px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.4;
+    stroke-linejoin: round;
+}
+
+.filter-fav.on svg {
+    fill: #f7a501;
+    stroke: #f7a501;
+}
+
+/* Zone pills: an icon in the card's colour — globe green, lock amber. */
+.filter-zone {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.filter-zone svg {
+    width: 13px;
+    height: 13px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.filter-zone.zone-common svg { color: var(--zone-common); }
+.filter-zone.zone-private svg { color: var(--zone-private); }
+
+/* Filter icon only — the label is removed. A square button, the number of
+   active filters — as a yellow dot in the corner. */
+.filters-btn {
+    position: relative;
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    padding: 0;
+    min-height: 44px;
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-md);
+    background: var(--surface-card);
+    color: var(--ink);
+    cursor: pointer;
+}
+
+.filters-btn:hover,
+.filters-btn.on {
+    border-color: var(--ink);
+}
+
+/* Sorting, in the toolbar rather than buried in the filter panel. The button carries
+   the order the catalogue is currently in, so it answers the question without being
+   opened — which is the whole reason it moved out here. */
+.sortctl {
+    position: relative;
+    flex: none;
+}
+
+.sort-btn {
+    width: auto;
+    gap: 7px;
+    padding: 0 12px;
+}
+
+/* Which way the order runs, on the button itself — so it's answered without opening. */
+.sort-dir {
+    font-size: 13px;
+    line-height: 1;
+    color: var(--mute);
+}
+
+/* The reverse row sits apart from the orders: it changes a different thing. */
+.sort-flip {
+    margin-top: 4px;
+    padding-top: 11px;
+    border-top: 1px solid var(--hairline);
+    border-radius: 0 0 var(--r-sm) var(--r-sm);
+    color: var(--mute);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.sort-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    inset-inline-end: 0;
+    z-index: 60;
+    min-width: max-content;
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    background: var(--surface-card);
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-md);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
+}
+
+.sort-opt {
+    display: block;
+    padding: 9px 14px;
+    min-height: 40px;
+    border-radius: var(--r-sm);
+    color: var(--ink);
+    text-decoration: none;
+    font-size: 14px;
+    white-space: nowrap;
+    line-height: 22px;
+}
+
+.sort-opt:hover {
+    background: var(--surface-sunk);
+}
+
+/* The order in force — named, not just ticked, so it reads without the legend. */
+.sort-opt[aria-current="true"] {
+    font-weight: 600;
+    background: var(--surface-sunk);
+}
+
+/* On a phone the menu drops the full width of the screen edge it belongs to. */
+@media (max-width: 768px) {
+    .sort-menu {
+        position: fixed;
+        top: 56px;
+        inset-inline: auto 8px;
+    }
+}
+
+.filters-btn .ic {
+    width: 16px;
+    height: 16px;
+    color: var(--mute);
+}
+
+.filters-btn.on .ic {
+    color: var(--ink);
+}
+
+/* Active-filter counter — a yellow dot in the corner of the button. */
+.fbadge {
+    position: absolute;
+    top: -6px;
+    inset-inline-end: -6px;
+    background: var(--primary);
+    color: var(--on-primary);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 16px;
+    border-radius: 999px;
+    padding: 0 5px;
+    min-width: 16px;
+    height: 16px;
+    text-align: center;
+    box-shadow: 0 0 0 2px var(--canvas);
+}
+
+/* Active filters are visible and can be removed without opening the sheet. */
+.active-chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-xs);
+    margin: var(--s-sm) 0 0;
+}
+
+.achip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    padding: 3px 10px;
+    border-radius: var(--r-full);
+    background: var(--surface-soft);
+    color: var(--ink);
+    text-decoration: none;
+}
+
+.achip i {
+    font-style: normal;
+    color: var(--mute);
+}
+
+.achip:hover i {
+    color: var(--ink);
+}
+
+.achip-clear {
+    font-size: 12px;
+    color: var(--link-teal);
+    padding: 3px 4px;
+}
+
+/* The sheet. On desktop — a dropdown panel under the button; on a phone — from the bottom. */
+.scrim {
+    display: none;
+}
+
+.sheet {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    width: 320px;
+    /* NOT max-width:100% — the percentage is computed from .toolbar-right
+       (the position:relative anchor). When there are no cards, there's only
+       the "Filters" button and a ~44px column: the sheet shrank to it and all
+       the chips stacked into a narrow column. We cap it by the screen width,
+       not the anchor. The phone overrides below (position:fixed, width:100%). */
+    max-width: calc(100vw - 2 * var(--s-xl));
+    max-height: 82vh;
+    /* The head (title + ×) is pinned, and the filter list scrolls inside
+       (.sheet-body). Hence a flex column, and the scroll isn't on the sheet
+       itself. */
+    display: flex;
+    flex-direction: column;
+    padding: var(--s-lg);
+    background: var(--surface-card);
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-lg);
+    box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.25);
+    z-index: 40;
+}
+
+.sheet-head {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: var(--s-sm);
+}
+
+/* The filter list scrolls itself, the head/bottom stay put. Ceiling ≈ 20
+   rows: beyond that the scroll goes ONLY through the list, not growing the
+   window. On a short screen flex itself shrinks the list to the viewport
+   height. */
+.sheet-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: 640px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+/* Filters — as a list, a full-width row, not pills. Icon and label on the
+   left, the counter pinned to the right. */
+/* Sorting inside the filter sheet — the phone's copy of it, and only the phone's.
+   On a wide screen the toolbar carries the order out in the open where it can be
+   read without opening anything, so this stays out of the way there. */
+.sheet-sort {
+    display: none;
+}
+
+/* The order joins the filters on the phone, because the top bar has room for two
+   icons beside the centred wordmark, not three. */
+@media (max-width: 768px) {
+    .sheet-sort {
+        display: block;
+    }
+
+    /* Which way round is a different question from which order, so the row that
+       asks it is set apart from the three that answer the first — the same hairline
+       the desktop sort menu puts above its own reverse row. */
+    .sheet-sort .filter-flip {
+        margin-top: 4px;
+        padding-top: 10px;
+        border-top: 1px solid var(--hairline);
+        border-radius: 0;
+        color: var(--mute);
+    }
+}
+
+.sheet .filters {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    margin-bottom: 0;
+}
+
+.sheet .filter {
+    display: flex;
+    align-items: center;
+    gap: var(--s-sm);
+    width: 100%;
+    padding: 7px 10px;
+    border: 0;
+    border-radius: var(--r-sm);
+    font-size: 13px;
+    line-height: 1.25;
+    white-space: normal;
+    color: var(--body-ink);
+    background: transparent;
+}
+
+.sheet .filter svg {
+    flex: none;
+}
+
+.sheet .filter b {
+    margin-left: auto;
+    color: var(--mute);
+    font-weight: 500;
+}
+
+.sheet .filter:hover {
+    border: 0;
+    background: var(--surface-soft);
+    color: var(--ink);
+}
+
+.sheet .filter[aria-current="true"] {
+    border: 0;
+    background: var(--surface-soft);
+    color: var(--ink);
+    font-weight: 600;
+    box-shadow: inset 2px 0 0 var(--primary);
+}
+
+.sheet .filter[aria-current="true"] b {
+    color: var(--ink);
+    opacity: 0.7;
+}
+
+.sheet-head b {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.sheet-x {
+    border: 0;
+    background: none;
+    font-size: 22px;
+    line-height: 1;
+    color: var(--mute);
+    cursor: pointer;
+    padding: 0 4px;
+}
+
+.sheet-body .fgroup {
+    color: var(--mute);
+    margin-top: var(--s-lg);
+}
+
+.sheet-body .fgroup:first-child {
+    margin-top: 0;
+}
+
+.sheet-foot {
+    margin-top: var(--s-md);
+    padding-top: var(--s-md);
+    border-top: 1px solid var(--hairline-soft);
+}
+
+.sheet-foot a {
+    font-size: 13px;
+    color: var(--link-teal);
+}
+
+@media (max-width: 768px) {
+    /* The Filter button lives in the top bar, so its panel drops fixed, flush
+       under the 56px top bar — full width, edge to edge, no rounded corners. */
+    .sheet {
+        position: fixed;
+        inset: 56px 0 auto 0;
+        width: 100%;
+        max-width: 100%;
+        margin: 0;
+        max-height: calc(100dvh - 56px);
+        border-left: 0;
+        border-right: 0;
+        border-radius: 0;
+        box-shadow: 0 14px 28px -14px rgba(0, 0, 0, 0.4);
+        z-index: 44;
+    }
+
+    /* ONLY the filter sheet (#fscrim), not any .scrim: this rule used to catch
+       the menu scrim too (label.scrim with no hidden attribute), which on a
+       phone left a translucent layer covering the catalogue forever and
+       swallowing taps. :not([hidden]) — so the hidden attribute (managed by the
+       script) actually hides it. */
+    #fscrim:not([hidden]) {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background: rgba(35, 37, 29, 0.45);
+        z-index: 39;
+    }
+
+    body.sheet-open {
+        overflow: hidden;
+    }
+}
+
+/* ==========================================================================
+   Phone toolbar actions (Add / Search) + drawer lockup. Base styles here;
+   the buttons and drawer logo are shown only inside the ≤768px block below.
+   ========================================================================== */
+.m-only { display: none; }
+
+.tbtn {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-md);
+    background: var(--surface-card);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.tbtn svg,
+.tbtn .ic {
+    width: 18px;
+    height: 18px;
+}
+
+.tbtn-add {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #23251d;
+    font-weight: 600;
+}
+
+.tbtn-plus {
+    font-size: 18px;
+}
+
+.side-logo-m {
+    display: none;
+}
+
+@media (max-width: 768px) {
+    /* The toolbar sits flush under the 56px top bar and wraps: the buttons are
+       row one; an opened search field or filter panel becomes a full-width row
+       directly beneath them. */
+    .stickyhead {
+        top: 56px;
+    }
+
+    /* One row, no wrapping: Add on the left, Search + Filter on the right. The
+       search field and the filter panel are absolute dropdowns (below), so the
+       button row itself never wraps. */
+    /* Search + Filter now live in the top bar, so the stickyhead toolbar is empty
+       on a phone — collapse it to nothing (zero margins too, so it doesn't eat the
+       gap) and let .main's top padding set the space above the first card, equal
+       to the side padding. */
+    .stickyhead {
+        margin: 0;
+        padding: 0;
+        border-bottom: 0;
+        min-height: 0;
+    }
+
+    .toolbar {
+        min-height: 0;
+    }
+
+    .toolbar-left,
+    .filters-btn {
+        display: none;
+    }
+
+    /* The search field is hidden until the top-bar icon reveals it; then it drops
+       fixed, flush under the 56px top bar — full width, no rounded corners. */
+    .searchform {
+        display: none;
+    }
+
+    body.search-open .searchform {
+        display: flex;
+        position: fixed;
+        inset: 56px 0 auto 0;
+        width: 100%;
+        margin: 0;
+        padding: var(--s-md) var(--s-lg);
+        background: var(--canvas);
+        border-bottom: 1px solid var(--line);
+        box-shadow: 0 14px 28px -14px rgba(0, 0, 0, 0.35);
+        z-index: 45;
+    }
+
+    body.search-open .searchbox {
+        flex: 1 1 auto;
+    }
+
+    body.search-open .searchbox input {
+        border-radius: 0;
+    }
+
+    /* Cards hidden by the live filter as you type. */
+    .card.q-hide {
+        display: none;
+    }
+
+    /* Drawer header: the vertical lockup, centred at the very top. Higher
+       specificity than ".side > .logo { display:none }" so it stays shown. */
+    .side > .logo.side-logo-m {
+        display: flex;
+        justify-content: center;
+        margin: 0 0 var(--s-md);
+        padding: 0;
+    }
+
+    .side-vr {
+        width: 62%;
+        max-width: 200px;
+        height: auto;
+    }
+
+    /* The vertical lockup already includes the tagline, so the separate
+       Organize·Connect·Empower line below it would be a duplicate on the phone. */
+    .logo-tagline {
+        display: none;
+    }
+
+    /* Drawer footer: the Add button on its own row on top, then the account
+       (left), theme (middle) and help (right) side by side. */
+    .side-user {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--s-sm);
+    }
+
+    .side-cta {
+        display: inline-flex;
+        flex-basis: 100%;
+        order: 0;
+        margin: 0 0 var(--s-sm);
+    }
+
+    .side-sep-foot {
+        display: none;
+    }
+
+    .side-acct {
+        order: 1;
+        min-width: 0;
+    }
+
+    .side-acct-btn {
+        width: auto;
+    }
+
+    /* Flatten .side-utility so help + theme join the account row. */
+    .side-utility {
+        display: contents;
+    }
+
+    .side-utility > .side-theme {
+        order: 2;
+    }
+
+    .side-utility > a.side-icon {
+        order: 3;
+    }
+
+    .side-collapse {
+        display: none;
+    }
+}
+
+/* Separators between filter groups in the sheet — a line in the icon colour. */
+.sheet-body .fgroup + .fgroup,
+.sheet-body .filters + .fgroup {
+    border-top: 1px solid var(--hairline);
+    padding-top: var(--s-md);
+    margin-top: var(--s-md);
+}
+
+/* --- account menu at the bottom of the panel ------------------------------
+   Item buttons (settings/admin/sign-out) — a shared style for the account
+   dropdown menu (the menu itself is .side-acct-menu above). */
+
+.usermenu-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: 100%;
+    font-family: var(--sans);
+    font-size: 14px;
+    color: var(--body-ink);
+    text-decoration: none;
+    padding: 8px 10px;
+    border: 0;
+    background: none;
+    border-radius: var(--r-sm);
+    cursor: pointer;
+    text-align: start;
+}
+
+.usermenu-item:hover {
+    background: var(--surface-soft);
+    color: var(--ink);
+}
+
+.usermenu-item .ic {
+    width: 16px;
+    height: 16px;
+    color: var(--mute);
+}
+
+.side-acct-menu form {
+    margin: 0;
+}
+
+/* (The old phone toolbar — search full-width on top, Filters + size below —
+   was replaced by the Add / Search / Filter bar with dropdown panels defined
+   in the consolidated ≤768px block above. Kept removed to avoid overriding it.) */
+
+/* --- modal page -----------------------------------------------------------
+   A dark background, a centred 880px card: head (title), body (scroll), footer
+   (buttons). The card's style — like the tool cards. */
+
+.modalpage {
+    min-height: 100vh;
+    min-height: 100dvh;
+    margin: 0;
+    background: #0e1017;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 40px 16px;
+}
+
+/* --- overlay: window over the catalogue -----------------------------------
+   The modal lives in an iframe over the dimmed catalogue. Inside the frame the
+   page is transparent — through it you see the dimming layer, and behind that
+   the catalogue. Without a script, links open the same modal as a separate
+   page (dark background). */
+
+.modalhost {
+    position: fixed;
+    inset: 0;
+    z-index: 100;   /* above the sidebar and the sticky header (50) */
+    display: none;
+}
+
+.modalhost.open {
+    display: block;
+}
+
+.modalhost-scrim {
+    position: absolute;
+    inset: 0;
+    background: rgba(14, 16, 23, 0.55);
+}
+
+.modalframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: transparent;
+}
+
+/* While the window is open, the catalogue under it doesn't scroll. The class
+   sits on the root (html) — the real scroller; the script reserves room for
+   the bar (padding-right) so the cards area doesn't jump. */
+html.modal-open {
+    overflow: hidden;
+}
+
+/* Inside the frame the background is transparent — the dimmed catalogue shows behind. */
+.modalpage.inframe {
+    background: transparent;
+}
+
+.modal-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+}
+
+.modalcard {
+    position: relative;
+    z-index: 1;
+    width: 880px;
+    max-width: 100%;
+    max-height: calc(100vh - 80px);
+    max-height: calc(100dvh - 80px);
+    display: flex;
+    flex-direction: column;
+    background: var(--surface-card);
+    border: 1px solid var(--hairline);
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.modal-head {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-md);
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--hairline);
+}
+
+.modal-head h1 {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+    color: var(--ink);
+    margin: 0;
+}
+
+.modal-close {
+    flex: none;
+    font-size: 24px;
+    line-height: 1;
+    color: var(--mute);
+    text-decoration: none;
+    padding: 2px 8px;
+    border-radius: var(--r-sm);
+}
+
+.modal-close:hover {
+    background: var(--surface-soft);
+    color: var(--ink);
+}
+
+/* Instead of a close cross — help for this window: a "?" circle that, on hover
+   or focus, reveals an explanation. The window is closed from below, in the
+   footer. */
+.modal-help {
+    position: relative;
+    flex: none;
+}
+
+.modal-help-btn {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 1px solid var(--hairline);
+    background: var(--surface-soft);
+    color: var(--charcoal);  /* was --mute (~4.2:1 on surface-soft) */
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1;
+    cursor: help;
+}
+
+.modal-help-btn:hover {
+    border-color: var(--ink);
+    color: var(--ink);
+}
+
+.modal-help-tip {
+    position: absolute;
+    top: calc(100% + 8px);
+    inset-inline-end: 0;
+    width: 280px;
+    max-width: 70vw;
+    margin: 0;
+    padding: 10px 14px;
+    background: var(--surface-card);
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-md);
+    box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.25);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.45;
+    color: var(--body-ink);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-4px);
+    transition: opacity 0.14s ease, transform 0.14s ease, visibility 0.14s;
+    pointer-events: none;
+    z-index: 3;
+}
+
+.modal-help:hover .modal-help-tip,
+.modal-help:focus-within .modal-help-tip {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+}
+
+.modal-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 24px;
+}
+
+.modal-foot {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 14px 24px;
+    border-top: 1px solid var(--hairline);
+    background: var(--surface-doc);
+}
+
+/* Footer buttons are text-only on desktop; the icons only surface on the phone. */
+.mf-ic {
+    display: none;
+    width: 18px;
+    height: 18px;
+    flex: none;
+}
+
+/* Phone-only "pick a copy source" control: one copy button with an upward menu.
+   Hidden on desktop (there the two copy buttons show individually). */
+.art-copy-pick {
+    display: none;
+    position: relative;
+}
+
+.art-copy-menu {
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    min-width: 170px;
+    padding: 4px;
+    background: var(--surface-card);
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-md);
+    box-shadow: 0 -10px 28px -10px rgba(0, 0, 0, 0.35);
+    z-index: 50;
+}
+
+.art-copy-menu[hidden] {
+    display: none;
+}
+
+.art-copy-item {
+    display: block;
+    width: 100%;
+    text-align: start;
+    padding: 9px 11px;
+    border: 0;
+    background: none;
+    border-radius: var(--r-sm);
+    font-family: var(--sans);
+    font-size: 14px;
+    color: var(--body-ink);
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.art-copy-item:hover {
+    background: var(--surface-soft);
+    color: var(--ink);
+}
+
+/* The back link in the footer moves left, the action — right. */
+.modal-foot .foot-left {
+    margin-right: auto;
+}
+
+@media (max-width: 768px) {
+    /* Keep the top bar visible while a card is open: the modal overlay starts
+       below it instead of covering the whole screen. */
+    .modalhost {
+        top: 56px;
+    }
+
+    .modalpage {
+        padding: 0;
+    }
+
+    /* Size the card to its content (capped at the space under the top bar) so a
+       short card doesn't stretch full-height and leave a big empty void above the
+       footer. Taller cards scroll inside .modal-body as before. */
+    .modalcard {
+        width: 100%;
+        max-width: 100%;
+        min-height: 0;
+        max-height: 100dvh;
+        border: 0;
+        border-radius: 0;
+    }
+
+    .modal-body {
+        padding: var(--s-lg);
+    }
+
+    /* The footer's text buttons don't fit across a phone, so they become a row of
+       icon-only square buttons, spread across the width — Close on the left,
+       Delete (destructive) on the right. Labels are hidden; each keeps title/aria. */
+    .modal-foot {
+        flex-wrap: nowrap;
+        justify-content: space-between;
+        gap: 8px;
+    }
+
+    /* Flatten the rescan/delete forms so their buttons sit in the same row. */
+    .modal-foot form {
+        display: contents;
+    }
+
+    .modal-foot .btn-secondary,
+    .modal-foot .btn-danger {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        min-width: 44px;
+        height: 44px;
+        padding: 0;
+        line-height: 0;
+    }
+
+    .modal-foot .mf-txt {
+        display: none;
+    }
+
+    .modal-foot .mf-ic {
+        display: block;
+    }
+
+    /* With two copy sources present, hide the individual copy buttons and show
+       the single pick-a-source copy button instead. */
+    .modal-foot:has(.art-copy-pick) .art-copy-one {
+        display: none;
+    }
+
+    .art-copy-pick {
+        display: inline-flex;
+    }
+
+    /* Close stays on the left; the rest follow. */
+    .modal-foot .foot-left {
+        margin-right: 0;
+    }
+}
+
+/* Help in the modal — centred, at a readable width. */
+.modal-body .help { margin: 0 auto; }
+
+/* --- Hebrew: right to left ------------------------------------------------
+   dir="rtl" on <html> flips text and alignment by itself. Here — what it
+   doesn't touch: fixed layout on physical left/right. Kept together so all the
+   mirroring is in one place. */
+[dir="rtl"] .side {
+    left: auto;
+    right: 0;
+    border-right: 0;
+    border-left: 1px solid var(--panel-line);
+}
+
+/* The filter dropdown sheet — from under the button on the right; in rtl on the left. */
+[dir="rtl"] .sheet {
+    right: auto;
+    left: 0;
+}
+
+/* The collapsed settings section arrow: in ltr it points right (rotate -90),
+   in rtl — left, "toward reading". We mirror the rotation. */
+[dir="rtl"] .box.collapsed .sec-collapse svg {
+    transform: rotate(90deg);
+}
+
+@media (max-width: 768px) {
+    /* The menu sheet slides out from the left; in rtl — from the right. The
+       threshold is the same as the panel's. */
+    [dir="rtl"] .side {
+        transform: translateX(100%);
+    }
+    [dir="rtl"] .navt:checked ~ .side {
+        transform: none;
+    }
+}

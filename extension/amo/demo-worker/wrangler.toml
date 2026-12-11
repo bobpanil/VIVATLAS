@@ -1,0 +1,11 @@
+# The reviewers' demo server (see worker.js). Deploy with CLOUDFLARE_API_TOKEN and
+# CLOUDFLARE_ACCOUNT_ID in the environment: npx wrangler@4 deploy
+# Secrets (wrangler secret bulk): REVIEWER_EMAIL, REVIEWER_PASSWORD, SESSION_SECRET.
+name = "vivatlas-demo"
+main = "worker.js"
+compatibility_date = "2025-09-01"
+workers_dev = true
+
+[[kv_namespaces]]
+binding = "CLIPS"
+id = "3da88c90d375435c8df5a42d2599e441"

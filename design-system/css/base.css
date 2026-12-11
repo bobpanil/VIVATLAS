@@ -1,0 +1,148 @@
+/* VIVATLAS design language — BASE
+   ============================================================================
+   The reset, the page defaults, scrollbars, focus and the accessibility
+   helpers. Everything here is element-level; no component classes.
+
+   Requires tokens.css and fonts.css.
+   ------------------------------------------------------------------------- */
+
+* {
+    box-sizing: border-box;
+}
+
+
+/* --- scrollbars -----------------------------------------------------------
+   We reserve the gutter everywhere (scrollbar-gutter) so the UI doesn't jump
+   when a bar appears or vanishes, and draw a thin bar of our own instead of
+   the system one. */
+html {
+    scrollbar-gutter: stable;
+}
+
+* {
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+}
+
+::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--line-strong);
+    border: 2px solid transparent;
+    border-radius: 999px;
+    background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--mute);
+    background-clip: padding-box;
+}
+
+
+/* --- the page -------------------------------------------------------------
+   Body copy is --body-ink, not --ink: the darkest ink is reserved for
+   headings and emphasis, so hierarchy comes from weight and size rather than
+   from colour. 16px is the system's body-md. */
+body {
+    margin: 0;
+    background: var(--canvas);
+    color: var(--body-ink);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Links take the colour of their surroundings. Underlines and --link-teal are
+   applied deliberately, per context — a page of blue is noise. */
+a {
+    color: inherit;
+}
+
+/* Forms inherit the page font. Without this, a button with no explicit
+   font-family (a bare "×" close cross, say) falls back to system Arial and
+   breaks the single-font rule. We inherit ONLY the family — controls keep
+   their own sizes. */
+button,
+input,
+select,
+textarea,
+optgroup {
+    font-family: inherit;
+}
+
+
+/* --- focus ---------------------------------------------------------------
+   One focus treatment for the whole system: a 2px blue ring, offset by 2, on
+   :focus-visible only — so a mouse click doesn't ring the control but a Tab
+   does. Form fields override the offset to 1 (see components.css) because
+   they already have a border to sit against. */
+a:focus-visible,
+button:focus-visible,
+label:focus-visible,
+summary:focus-visible {
+    outline: 2px solid var(--accent-blue);
+    outline-offset: 2px;
+}
+
+
+/* --- accessibility helpers ------------------------------------------------
+   Hidden by CLIPPING to a point, never by pushing off the left edge
+   (left: -9999px). In rtl, pushing left blows the document width out by
+   10000px and shifts the whole page; clipping doesn't touch layout. */
+.vh-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+/* "Skip to content" — hidden the same way, revealed on focus. */
+.skip {
+    position: absolute;
+    top: 0;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+    background: var(--ink);
+    color: var(--on-ink);
+    padding: 0;
+    z-index: 100;
+}
+
+.skip:focus {
+    width: auto;
+    height: auto;
+    clip: auto;
+    clip-path: none;
+    padding: var(--s-sm) var(--s-md);
+    border-radius: 0 0 var(--r-md) 0;
+}
+
+
+/* --- motion ---------------------------------------------------------------
+   Every animation in this system is decoration over a state that is already
+   legible without it. Honour the preference globally; components that need a
+   finer rule state it themselves. */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}

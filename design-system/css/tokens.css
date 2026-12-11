@@ -1,0 +1,213 @@
+/* VIVATLAS design language — TOKENS
+   ============================================================================
+   Every colour, size and radius in the system, as custom properties. Nothing
+   below this file should contain a raw hex value; if you need a colour that
+   isn't here, add a token rather than inlining it.
+
+   The essentials of this system:
+     - the canvas is CREAM (#eeefe9), NOT white. This is a rule of its own;
+     - the yellow is the only loud colour. No more than ONE yellow button per
+       screen;
+     - surfaces are flat: a thin olive hairline, no shadows at all. Shadows
+       appear only on things that genuinely float — menus, tooltips, toasts;
+     - hierarchy is built from weight and size, not colour.
+
+   THEMES. Three, selected by an attribute on <html>:
+     <html>                     -> light  (the default; no attribute needed)
+     <html data-theme="dark">   -> dark
+     <html data-theme="oled">   -> pure black, for AMOLED screens
+   Each theme redefines only the tokens that must move; everything downstream
+   follows automatically.
+   ------------------------------------------------------------------------- */
+
+:root {
+    color-scheme: light;
+
+    /* --- brand ------------------------------------------------------------
+       The house yellow. Used for exactly one action per screen, and for the
+       small marks that point at it (the active nav rail, a selected tick). */
+    --primary: #f7a501;
+    --primary-pressed: #dd9001;
+    --on-primary: #23251d;   /* text on the yellow — dark, never white */
+
+    /* --- ink: the text ramp, darkest to quietest -------------------------- */
+    --ink: #23251d;          /* headings, emphasis */
+    --body-ink: #4d4f46;     /* body copy — the default page colour */
+    --charcoal: #33342d;     /* field labels */
+    --mute: #6c6e63;         /* captions, secondary meta */
+    --ash: #9b9c92;          /* disabled */
+    /* Was #b6b7af — ~1.9:1 on cream, so text on it failed WCAG AA. Raised
+       while keeping it the "quietest" level. For strict AA on small text,
+       push further toward #6c6e63 (like --mute). */
+    --stone: #767970;
+
+    /* --- zone colours -----------------------------------------------------
+       Semantic pair (shared vs private in VIVATLAS; rename freely). Tokens
+       rather than raw hex because they must INVERT: dark on the light theme
+       to pass WCAG AA as text, light on the dark theme or the amber sinks
+       into the background. */
+    --zone-common: #157a56;
+    --zone-private: #8a5d00;
+
+    /* --- lines ------------------------------------------------------------
+       Olive, not grey. --hairline is the visible border of a card; the -soft
+       one is for dividers inside it. */
+    --hairline: #bfc1b7;
+    --hairline-soft: #dcdfd2;
+
+    /* --- surfaces ---------------------------------------------------------
+       Note the order: the canvas is DARKER than the cards sitting on it. That
+       inversion (cream ground, white card) is what makes the flat, shadowless
+       look read as depth. */
+    --canvas: #eeefe9;        /* the page */
+    --surface-soft: #e5e7e0;  /* recessed: secondary buttons, inert chips */
+    --surface-card: #ffffff;  /* raised: cards, menus, modals */
+    --surface-doc: #fcfcfa;   /* long-form reading */
+    --surface-dark: #23251d;  /* inverted blocks */
+    --on-dark: #ffffff;
+    /* Text on the --ink fill. On light, --ink is dark and the text is white;
+       on dark, --ink lightens and this must darken, or it is white on white. */
+    --on-ink: #ffffff;
+
+    /* --- accents ----------------------------------------------------------
+       Each has a -soft companion for chip/badge backgrounds. Accents carry
+       meaning (info, danger, success, category) — never decoration. */
+    --link-teal: #1078a3;
+    --accent-blue: #2c84e0;
+    --accent-blue-soft: #dceaf6;
+    --accent-red: #cd4239;
+    --accent-red-soft: #f7d6d3;
+    --accent-green: #2c8c66;
+    --accent-green-soft: #d9eddf;
+    --accent-purple: #7c44a6;
+    --accent-purple-soft: #e7d8ee;
+    --focus-ring: rgba(59, 130, 246, 0.5);
+
+    /* --- type -------------------------------------------------------------
+       One family. The mono stack is system-only — no webfont is shipped for
+       it, because code is rare enough here not to justify the bytes. */
+    --sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --mono: ui-monospace, 'SF Mono', 'Cascadia Mono', 'JetBrains Mono', Consolas, monospace;
+
+    /* --- radii ------------------------------------------------------------ */
+    --r-xs: 3px;
+    --r-sm: 6px;    /* chips, small icon buttons, menu options */
+    --r-md: 9px;    /* the default: cards, buttons, fields */
+    --r-lg: 13px;   /* modals, sheets, popovers */
+    --r-full: 9999px;
+    --radius: var(--r-md);
+
+    /* --- spacing ----------------------------------------------------------
+       A 4px base. Use these, not arbitrary pixels. */
+    --s-xs: 4px;
+    --s-sm: 8px;
+    --s-md: 12px;
+    --s-lg: 16px;
+    --s-xl: 24px;
+    --s-xxl: 32px;
+    --step: 4px;
+
+    /* --- layout ----------------------------------------------------------- */
+    --sidebar-w: 240px;
+    --sidebar-rail: 64px;   /* collapsed sidebar: icons only */
+
+    /* --- dark panel -------------------------------------------------------
+       A deliberate departure from the rest of the palette. This background is
+       taken not from the colour system but from the LOGO, which arrives with
+       its own black #06080f — if the panel were any other shade, a rectangle
+       would show around the artwork. The panel continues the logo's canvas.
+
+       The two palettes very nearly agree: the house orange on the artwork is
+       #f39e05, the system's is #f7a501 — a hair apart. So the yellow button
+       keeps its own yellow and still doesn't clash with the logo. */
+    --panel: #04060d;
+    --panel-text: #b9b2a2;   /* stone, from the logo's palette */
+    --panel-bright: #eae7dc; /* cream, from the same */
+    --panel-mute: #565342;   /* olive, from the same */
+    --panel-line: #1c2030;
+
+    /* --- aliases ----------------------------------------------------------
+       Shorter names for the tokens reached for most often. Both spellings are
+       live; use whichever reads better at the call site. */
+    --bg: var(--canvas);
+    --surface: var(--surface-card);
+    --surface-2: var(--surface-doc);
+    --text: var(--ink);
+    --muted: var(--body-ink);
+    --faint: var(--mute);
+    --line: var(--hairline-soft);
+    --line-strong: var(--hairline);
+    --shadow: none;   /* flat by rule: cards lie on the canvas */
+}
+
+
+/* --- dark theme -----------------------------------------------------------
+   The base palette describes no dark theme; this is an addition. Only the base
+   colours are overridden — the aliases follow by themselves. The panel is dark
+   in every theme, so little changes there. The yellow and its dark text work
+   on both grounds, so --primary / --on-primary are left alone. */
+:root[data-theme="dark"] {
+    color-scheme: dark;
+
+    --ink: #ecefe4;
+    --on-ink: #16181a;
+    --body-ink: #c3c6ba;
+    --charcoal: #d9dccf;
+    --mute: #95988c;
+    --ash: #7f8278;
+    --stone: #6d7066;
+
+    /* Lighter here, or the dark amber/green sink into the card. */
+    --zone-common: #35c495;
+    --zone-private: #d99a2a;
+
+    --hairline: #3b3f36;
+    --hairline-soft: #2c2f28;
+
+    --canvas: #16181a;
+    --surface-soft: #1e2124;
+    --surface-card: #24272b;
+    --surface-doc: #1b1e21;
+    --surface-dark: #0b0c0a;
+
+    --accent-blue-soft: #1b2f47;
+    --accent-red-soft: #40211f;
+    --accent-green-soft: #143528;
+    --accent-purple-soft: #2c2140;
+    --focus-ring: rgba(90, 150, 240, 0.5);
+}
+
+
+/* --- OLED: pure black, so the pixels switch off on AMOLED screens --------- */
+:root[data-theme="oled"] {
+    color-scheme: dark;
+
+    --ink: #eef0e6;
+    --on-ink: #000000;
+    --body-ink: #c3c6ba;
+    --charcoal: #d9dccf;
+    --mute: #8f9288;
+    --ash: #74776e;
+    --stone: #5f6259;
+
+    --zone-common: #37cc9a;
+    --zone-private: #e0a63a;
+
+    --hairline: #333630;
+    --hairline-soft: #1e201c;
+
+    --canvas: #000000;
+    --surface-soft: #0b0b0c;
+    --surface-card: #0e0f10;
+    --surface-doc: #060607;
+    --surface-dark: #000000;
+
+    --panel: #000000;
+    --panel-line: #16171c;
+
+    --accent-blue-soft: #12233a;
+    --accent-red-soft: #331917;
+    --accent-green-soft: #0e2a20;
+    --accent-purple-soft: #221836;
+    --focus-ring: rgba(90, 150, 240, 0.5);
+}

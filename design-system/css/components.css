@@ -1,0 +1,920 @@
+/* VIVATLAS design language — COMPONENTS
+   ============================================================================
+   The reusable primitives, lifted from the production stylesheet and stripped
+   of anything specific to the catalogue that grew them. Class names are the
+   originals, so a rule you find here can be traced straight back to
+   reference/app.css.
+
+   Requires tokens.css and base.css.
+   ------------------------------------------------------------------------- */
+
+
+/* ==========================================================================
+   1. TYPOGRAPHY
+   ==========================================================================
+   One family, one ramp. Hierarchy is built from WEIGHT and SIZE, never from
+   colour — a heading is not a different hue, it is heavier and larger. Only
+   400, 500, 600 and 700 exist; 800 is not a real IBM Plex Sans weight and
+   asking for it makes the browser smear a fake bold.
+
+   The scale, as actually used:
+     display-lg  24 / 700 / 1.33 / -0.6px   page title
+     h1 (modal)  18 / 700                   window title
+     h2          15 / 600 / -0.01em         section heading
+     body        16 / 400 / 1.5             the default
+     body-sm     14 / 400                   dense UI, buttons
+     caption     13 / 500                   meta, chips
+     micro       11-12 / 500-700            eyebrows, tags, counters
+   Negative tracking tightens as size grows; positive tracking only ever
+   appears on uppercase micro-text. */
+
+.t-display {
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.33;
+    letter-spacing: -0.6px;
+    color: var(--ink);
+    margin: 0 0 var(--s-sm);
+}
+
+.t-h1 {
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    margin: 0;
+}
+
+.t-h2 {
+    font-family: var(--sans);
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    margin: 0 0 var(--s-sm);
+}
+
+/* A monospaced title, for a name that is really an identifier — a URL, a
+   filename, a key. break-all because such names have no spaces to wrap at. */
+.t-mono-title {
+    font-family: var(--mono);
+    font-size: clamp(20px, 4vw, 30px);
+    font-weight: 600;
+    letter-spacing: -0.04em;
+    line-height: 1.15;
+    word-break: break-all;
+    margin: 0 0 var(--s-xs);
+}
+
+/* Eyebrow: the small uppercase label above a group. The one place where
+   letter-spacing goes POSITIVE — uppercase needs the air. */
+.eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.33;
+    text-transform: uppercase;
+    color: var(--mute);
+    margin: var(--s-xl) 0 var(--s-sm);
+}
+
+.eyebrow .ic {
+    width: 14px;
+    height: 14px;
+}
+
+/* Monospaced uppercase micro-label, for a field key beside its value. */
+.t-key {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--faint);
+    margin: 0 0 var(--s-sm);
+}
+
+.t-caption {
+    font-size: 13px;
+    color: var(--mute);
+}
+
+
+/* ==========================================================================
+   2. BUTTONS
+   ==========================================================================
+   Three, and only three.
+
+     .cta            the yellow one. AT MOST ONE PER SCREEN. This is the rule
+                     the whole palette is built around — the yellow is loud so
+                     that a single instance of it is unmistakably "the action".
+                     A second one on the same screen destroys both.
+     .btn-secondary  everything else that is a real action.
+     .btn-danger     destructive, and outlined rather than filled: red fill
+                     would out-shout the yellow.
+
+   All three share 40px minimum height and --r-md, so they line up in a row. */
+
+/* Primary: yellow #f7a501, dark-olive text. Never white text on the yellow —
+   it fails contrast and looks cheap. */
+.cta {
+    display: block;
+    background: var(--primary);
+    color: var(--on-primary);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.5;
+    text-align: center;
+    text-decoration: none;
+    padding: 9px 16px;
+    min-height: 40px;
+    border: 0;
+    border-radius: var(--r-md);
+    cursor: pointer;
+}
+
+.cta:active {
+    background: var(--primary-pressed);
+}
+
+.cta:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Secondary: recessed fill, hairline border. Hover LIFTS it to the card
+   surface rather than tinting it — the fill does the work, not colour. */
+.btn-secondary {
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.5;
+    padding: 9px 16px;
+    min-height: 40px;
+    white-space: nowrap;
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-md);
+    background: var(--surface-soft);
+    color: var(--ink);
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.btn-secondary:hover {
+    background: var(--surface-card);
+}
+
+.btn-secondary:disabled {
+    opacity: 0.5;
+    color: var(--mute);
+    cursor: not-allowed;
+}
+
+.btn-secondary:disabled:hover {
+    background: var(--surface-soft);
+}
+
+/* Danger: outline only until hovered, then the soft red fills in. */
+.btn-danger {
+    font: inherit;
+    padding: 8px 14px;
+    border-radius: var(--r-md);
+    border: 1px solid var(--accent-red);
+    background: none;
+    color: var(--accent-red);
+    cursor: pointer;
+}
+
+.btn-danger:hover {
+    background: var(--accent-red-soft);
+}
+
+/* A bare icon button — a close cross, a kebab. No fill, no border; the hit
+   area is the padding. */
+.btn-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--r-sm);
+    background: none;
+    color: var(--mute);
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.btn-icon:hover {
+    background: var(--surface-soft);
+    color: var(--ink);
+}
+
+
+/* ==========================================================================
+   3. FORM FIELDS
+   ==========================================================================
+   A field is a <label class="fld"> wrapping a <span> caption and the control.
+   The caption is 12px/500 --charcoal: quieter than body text, but darker than
+   a caption, because it must stay readable while being scanned past. */
+
+.fld {
+    display: block;
+    margin-bottom: var(--s-lg);
+}
+
+.fld span {
+    display: block;
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--charcoal);
+    margin-bottom: 5px;
+}
+
+.fld input[type="text"],
+.fld input[type="email"],
+.fld input[type="password"],
+.fld input[type="url"],
+.fld input[type="search"],
+.fld input[type="number"],
+.fld textarea,
+.fld select {
+    width: 100%;
+    box-sizing: border-box;
+    /* 44px tall with 10px vertical padding — the same metrics as .dd-btn, so
+       a text field and a dropdown side by side line up top AND bottom. */
+    min-height: 44px;
+    font-family: var(--sans);
+    /* Never below 16px: Safari on phones zooms the page when a smaller field
+       takes focus. */
+    font-size: 16px;
+    padding: 10px 14px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text);
+}
+
+.fld input:hover,
+.fld textarea:hover,
+.fld select:hover {
+    border-color: var(--ink);
+}
+
+/* Offset 1, not 2 as elsewhere: the field already has a border for the ring
+   to sit against, and 2 would leave a visible gap. */
+.fld input:focus-visible,
+.fld textarea:focus-visible,
+.fld select:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 1px;
+    border-color: var(--accent-blue);
+}
+
+.fld textarea {
+    resize: vertical;
+    line-height: 1.5;
+}
+
+.fld input:disabled,
+.fld textarea:disabled,
+.fld select:disabled {
+    opacity: 0.55;
+    cursor: default;
+}
+
+/* Checkboxes and radios take the house yellow rather than the system blue. */
+input[type="checkbox"],
+input[type="radio"],
+input[type="range"] {
+    accent-color: var(--primary);
+}
+
+
+/* ==========================================================================
+   4. CUSTOM DROPDOWN               (behaviour: js/dropdown.js)
+   ==========================================================================
+   A replacement for the native <select>, because the native one cannot be
+   styled to match the fields beside it.
+
+   Progressive enhancement: the real <select> STAYS in the form — its value is
+   submitted and the whole thing works with JavaScript off. The script hides it
+   and builds the button + list on top. The list is moved into <body> and made
+   position:fixed, because a scrollable modal would otherwise clip it. */
+
+.dd-native {
+    display: none;   /* the value still goes out with the form */
+}
+
+.dd {
+    position: relative;
+}
+
+/* The button matches .fld input exactly: 44px, same border, same radius. */
+.dd-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-sm);
+    width: 100%;
+    min-height: 44px;
+    box-sizing: border-box;
+    font-family: var(--sans);
+    font-size: 16px;
+    padding: 10px 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+    text-align: start;
+}
+
+.dd-btn:hover {
+    border-color: var(--ink);
+}
+
+.dd-btn:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 1px;
+    border-color: var(--accent-blue);
+}
+
+.dd-btn[aria-expanded="true"] {
+    border-color: var(--accent-blue);
+}
+
+.dd-btn:disabled {
+    opacity: 0.55;
+    cursor: default;
+}
+
+.dd-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.dd-caret {
+    width: 16px;
+    height: 16px;
+    flex: none;
+    color: var(--mute);
+    transition: transform 0.15s ease;
+}
+
+.dd-btn[aria-expanded="true"] .dd-caret {
+    transform: rotate(180deg);
+}
+
+/* The list is one of the few things allowed a shadow: it genuinely floats. */
+.dd-list {
+    position: fixed;
+    z-index: 200;
+    overflow-y: auto;
+    overflow-x: hidden;
+    max-width: calc(100vw - 24px);
+    padding: var(--s-xs);
+    background: var(--surface-card);
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-md);
+    box-shadow: 0 14px 34px -12px rgba(0, 0, 0, 0.4);
+}
+
+.dd-opt {
+    display: flex;
+    align-items: center;
+    gap: var(--s-sm);
+    padding: 9px 10px;
+    border-radius: var(--r-sm);
+    font-size: 14px;
+    color: var(--body-ink);
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+/* .act is the keyboard cursor, [aria-selected] is the chosen value. They are
+   different states and look different: highlight versus weight + tick. */
+.dd-opt.act {
+    background: var(--surface-soft);
+    color: var(--ink);
+}
+
+.dd-opt[aria-selected="true"] {
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.dd-opt[aria-selected="true"]::after {
+    content: "✓";
+    margin-inline-start: auto;
+    color: var(--primary);
+    font-weight: 700;
+}
+
+.dd-opt[aria-disabled="true"] {
+    color: var(--ash);
+    cursor: default;
+}
+
+
+/* ==========================================================================
+   5. SURFACES
+   ==========================================================================
+   Flat. White card on a cream canvas, one hairline border, NO shadow. The
+   contrast between --surface-card and --canvas is what reads as depth; a
+   shadow on top of that reads as a mistake.
+
+   Hover darkens the BORDER, never the fill — the card stays the same colour
+   it was, it just gains an edge. */
+
+.card {
+    position: relative;
+    background: var(--surface-card);
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-md);
+    overflow: hidden;
+    text-decoration: none;
+    display: flex;
+    flex-direction: column;
+    /* Gently: the border flows, the grab calmly dims. A curve with soft
+       easing — nicer than a plain ease. */
+    transition:
+        border-color 0.3s ease,
+        opacity 0.25s ease,
+        transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.card:hover {
+    border-color: var(--ink);
+}
+
+/* A section block inside a page or modal: same flat treatment, more padding. */
+.box {
+    background: var(--surface-card);
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-md);
+    padding: var(--s-lg);
+}
+
+.box h3,
+.box .t-h2 {
+    font-family: var(--sans);
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    margin: 0 0 var(--s-sm);
+}
+
+/* A framed image. --line (the soft hairline), not --hairline: the picture
+   supplies its own edge, the frame only needs to close it. */
+.preview {
+    background: var(--surface-card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+}
+
+.preview img {
+    display: block;
+    width: 100%;
+}
+
+
+/* ==========================================================================
+   6. PILL TABS
+   ==========================================================================
+   A transparent pill; the selected one FLIPS TO DARK. Selection is built from
+   fill, not from colour — a row of coloured pills reads as a dashboard, and
+   this is not a dashboard. */
+
+.filters {
+    display: flex;
+    gap: var(--s-xs);
+    flex-wrap: wrap;
+    margin-bottom: var(--s-sm);
+}
+
+.filter {
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1;
+    padding: 7px 12px;
+    border: 1px solid var(--hairline-soft);
+    border-radius: var(--r-full);
+    text-decoration: none;
+    color: var(--body-ink);
+    background: transparent;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.filter:hover {
+    background: var(--surface-card);
+    border-color: var(--hairline);
+    color: var(--ink);
+}
+
+.filter[aria-current="true"] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--on-ink);
+}
+
+/* The count rides inside the pill, quieter than the label. */
+.filter b {
+    font-weight: 500;
+    color: var(--mute);
+    margin-inline-start: var(--s-xs);
+}
+
+.filter[aria-current="true"] b {
+    color: var(--on-ink);
+    opacity: 0.65;
+}
+
+
+/* ==========================================================================
+   7. TAGS
+   ==========================================================================
+   Monospaced, because a tag is a token rather than prose.
+
+   The BORDER STYLE encodes provenance — one of the more distinctive ideas in
+   this system, and worth keeping if your project has anything with a similar
+   "who decided this?" question:
+
+     solid   a rule derived it, unambiguously, always the same way
+     dashed  a model guessed it
+     filled  a human decided it — the decision is made, so it is solid ink
+
+   Provenance is carried by FORM, not by colour, so it survives colour-blind
+   readers and greyscale printing. */
+
+.tags {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+}
+
+.tag {
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: var(--r-full);
+    white-space: nowrap;
+    border: 1px solid var(--line-strong);
+    color: var(--muted);
+    background: var(--surface);
+}
+
+.tag[data-src="derived"] {
+    border-style: solid;
+    color: var(--text);
+}
+
+.tag[data-src="ai"] {
+    border-style: dashed;
+}
+
+.tag[data-src="manual"] {
+    background: var(--text);
+    border-color: var(--text);
+    color: var(--surface);
+}
+
+/* A trailing count or unit inside the tag. */
+.tag em {
+    font-style: normal;
+    opacity: 0.5;
+    margin-inline-start: 5px;
+}
+
+
+/* ==========================================================================
+   8. BADGES
+   ==========================================================================
+   A status word. Full-radius, soft accent fill, dark accent text — never the
+   full-strength accent as a background, which would compete with the yellow.
+
+   Note --zone-common as the text colour on the green badge rather than
+   --accent-green: it is darker, and clears WCAG AA on the soft fill. */
+
+.badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: var(--r-full);
+    background: var(--surface-soft);
+    color: var(--body-ink);
+}
+
+.badge-primary {
+    background: var(--primary);
+    color: var(--on-primary);
+}
+
+.badge-on {
+    background: var(--accent-green-soft);
+    color: var(--zone-common);
+}
+
+.badge-off {
+    background: var(--accent-red-soft);
+    color: var(--accent-red);
+}
+
+.badge-info {
+    background: var(--accent-blue-soft);
+    color: var(--accent-blue);
+}
+
+
+/* ==========================================================================
+   9. MODAL
+   ==========================================================================
+   A pinned head, a scrolling body, a pinned foot. The body scrolls, never the
+   card — so the title and the actions stay reachable however long the content
+   runs. dvh as well as vh, for mobile browsers whose toolbars come and go. */
+
+.modal-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background: rgba(14, 16, 23, 0.55);
+}
+
+.modalcard {
+    position: relative;
+    z-index: 1;
+    width: 880px;
+    max-width: 100%;
+    max-height: calc(100vh - 80px);
+    max-height: calc(100dvh - 80px);
+    display: flex;
+    flex-direction: column;
+    background: var(--surface-card);
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-lg);
+    overflow: hidden;
+}
+
+.modal-head {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-md);
+    padding: var(--s-lg) var(--s-xl);
+    border-bottom: 1px solid var(--hairline);
+}
+
+.modal-head h1 {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    margin: 0;
+}
+
+.modal-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: var(--s-xl);
+}
+
+/* The foot sits on --surface-doc, a shade off the card, so the actions read as
+   a separate register from the content. */
+.modal-foot {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 14px var(--s-xl);
+    border-top: 1px solid var(--hairline);
+    background: var(--surface-doc);
+}
+
+/* While a modal is open the page beneath it must not scroll. The class goes on
+   <html> — the real scroller. Reserve the scrollbar's width at the same time,
+   or the content jumps sideways as the bar disappears. */
+html.modal-open {
+    overflow: hidden;
+}
+
+
+/* ==========================================================================
+   10. SHEET / POPOVER
+   ==========================================================================
+   Anchored to the control that opened it. --r-lg like a modal, and a shadow,
+   because it floats. Same pinned-head / scrolling-body split. */
+
+.sheet {
+    position: absolute;
+    top: calc(100% + 6px);
+    inset-inline-end: 0;
+    width: 320px;
+    /* NOT max-width:100% — a percentage resolves against the anchor, which may
+       be a 44px button, and the sheet would collapse to it. Cap by the
+       viewport instead. */
+    max-width: calc(100vw - 2 * var(--s-xl));
+    max-height: 82vh;
+    display: flex;
+    flex-direction: column;
+    padding: var(--s-lg);
+    background: var(--surface-card);
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-lg);
+    box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.25);
+    z-index: 40;
+}
+
+.sheet-head {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: var(--s-sm);
+}
+
+.sheet-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: 640px;
+    overflow-y: auto;
+    /* Contain the scroll chaining, or reaching the end of the list starts
+       scrolling the page behind it. */
+    overscroll-behavior: contain;
+}
+
+.sheet-foot {
+    flex: none;
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--s-sm);
+    padding-top: var(--s-sm);
+}
+
+/* On a phone the sheet stops being a popover and becomes a panel. */
+@media (max-width: 768px) {
+    .sheet {
+        position: fixed;
+        inset: auto 0 0 0;
+        width: 100%;
+        max-width: 100%;
+        border-radius: var(--r-lg) var(--r-lg) 0 0;
+    }
+}
+
+
+/* ==========================================================================
+   11. TOAST
+   ==========================================================================
+   A brief confirmation, auto-dismissing. Deliberately NOT tokenised: it is
+   dark ink and warm cream in every theme, so that "it worked" looks identical
+   whichever theme you are in and never has to be re-read. */
+
+.toast {
+    position: fixed;
+    left: 50%;
+    bottom: var(--s-xl);
+    transform: translateX(-50%) translateY(8px);
+    z-index: 200;
+    max-width: calc(100vw - 32px);
+    padding: var(--s-md) 18px;
+    border-radius: var(--r-md);
+    background: #23251d;
+    color: #fdf7ea;
+    font-size: 14px;
+    font-weight: 600;
+    box-shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.45);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+
+
+/* ==========================================================================
+   12. TOOLTIP                      (behaviour: js/tooltip.js)
+   ==========================================================================
+   Our own chip instead of the system one, so it can carry the house font — but
+   with the system's ~500ms delay, so it doesn't flicker on a mouse passing
+   over. Without the script the native title tooltip simply remains. */
+
+.tip {
+    position: fixed;
+    z-index: 300;
+    max-width: 280px;
+    padding: 5px 9px;
+    background: var(--ink);
+    color: var(--on-ink);
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.35;
+    border-radius: var(--r-sm);
+    box-shadow: 0 6px 20px -6px rgba(0, 0, 0, 0.45);
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(2px);
+    transition: opacity 0.12s ease, transform 0.12s ease;
+}
+
+.tip.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+
+/* ==========================================================================
+   13. DARK PANEL
+   ==========================================================================
+   The navigation rail. Dark in EVERY theme, including the light one — see the
+   --panel note in tokens.css: the colour comes from the logo, not from the
+   palette, so that the artwork sits on it seamlessly.
+
+   Inside the panel the ink ramp is replaced wholesale (--panel-text /
+   -bright / -mute); do not reach for --ink or --body-ink in here. */
+
+.panel {
+    position: fixed;
+    top: 0;
+    inset-inline-start: 0;
+    width: var(--sidebar-w);
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    background: var(--panel);
+    color: var(--panel-text);
+    border-inline-end: 1px solid var(--panel-line);
+    z-index: 50;
+}
+
+.panel .eyebrow {
+    /* The panel's olive #565342 reads poorly as text; captions here lift. */
+    color: #7d7a68;
+}
+
+.panel-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px var(--s-lg);
+    font-size: 14px;
+    color: var(--panel-text);
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.panel-item:hover {
+    color: var(--panel-bright);
+}
+
+/* The current item is marked by a yellow rail inset on the leading edge — one
+   of the few places besides .cta where the yellow is allowed to appear. */
+.panel-item[aria-current="page"] {
+    color: var(--panel-bright);
+    box-shadow: inset 3px 0 0 var(--primary);
+}
+
+
+/* ==========================================================================
+   14. RIGHT TO LEFT
+   ==========================================================================
+   dir="rtl" on <html> flips text and alignment by itself. Everything above
+   uses logical properties (inset-inline-start, margin-inline-start,
+   border-inline-end) precisely so that it does.
+
+   What remains here is what direction-agnostic CSS cannot express: a physical
+   transform, and a glyph that must point "toward reading". Keep every such
+   exception in this one block. */
+
+@media (max-width: 768px) {
+    /* The panel slides off its own edge — left in ltr, right in rtl. */
+    .panel.off-canvas {
+        transform: translateX(-100%);
+    }
+
+    [dir="rtl"] .panel.off-canvas {
+        transform: translateX(100%);
+    }
+}
+
+/* A collapse chevron points right in ltr and left in rtl. */
+[dir="rtl"] .is-collapsed .chevron {
+    transform: rotate(90deg);
+}
